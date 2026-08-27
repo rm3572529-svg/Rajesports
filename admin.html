@@ -1,0 +1,942 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>Raj Esports — Admin Panel</title>
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=Exo+2:wght@400;500;600;700;800&display=swap" rel="stylesheet"/>
+<style>
+:root{--red:#e8001e;--bg:#f5f5f8;--bg2:#ebebf0;--card:#fff;--sd:#1a1a28;--tx:#0d0d14;--t2:#6b6b80;--t3:#aaa;--br:#e8e8f0;--gold:#d4a012;--green:#00a854;--blue:#1a6eff;--purple:#7c3aed;--font:'Exo 2',sans-serif;--sdw:260px;}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:var(--font);background:var(--bg);color:var(--tx);min-height:100vh;overflow-x:hidden;}
+button{cursor:pointer;border:none;outline:none;font-family:var(--font);}
+input,select,textarea{font-family:var(--font);outline:none;}
+::-webkit-scrollbar{width:4px;}::-webkit-scrollbar-thumb{background:var(--red);}
+
+/* LOADING */
+#adld{position:fixed;inset:0;z-index:99999;background:linear-gradient(160deg,#e8001e,#8b0011 40%,#0d0d14);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;transition:opacity .5s;}
+#adld.out{opacity:0;pointer-events:none;}
+.adll{width:80px;height:80px;border-radius:18px;background:rgba(255,255,255,.15);border:2px solid rgba(255,255,255,.3);display:flex;align-items:center;justify-content:center;font-family:'Rajdhani',sans-serif;font-size:36px;font-weight:700;color:#fff;animation:pulse 1.5s ease infinite;}
+@keyframes pulse{0%,100%{box-shadow:0 0 20px rgba(255,255,255,.2);}50%{box-shadow:0 0 60px rgba(255,255,255,.5);}}
+.adln{font-family:'Rajdhani',sans-serif;font-size:20px;font-weight:700;color:#fff;}
+.adlb{width:160px;height:3px;background:rgba(255,255,255,.15);border-radius:2px;overflow:hidden;}
+.adlbf{height:100%;background:#fff;border-radius:2px;animation:fill 2.2s ease forwards;}
+@keyframes fill{from{width:0}to{width:100%}}
+
+/* LOGIN */
+#lg{position:fixed;inset:0;z-index:9998;background:linear-gradient(160deg,#0d0d14,#1c0810);display:none;align-items:center;justify-content:center;padding:20px;}
+#lg.show{display:flex;}
+.lgc{background:rgba(255,255,255,.05);border:1.5px solid rgba(255,255,255,.1);border-radius:20px;padding:28px 24px;width:100%;max-width:360px;text-align:center;}
+.lgl{width:70px;height:70px;border-radius:16px;background:linear-gradient(135deg,#e8001e,#ff6b35);display:flex;align-items:center;justify-content:center;margin:0 auto 12px;font-family:'Rajdhani',sans-serif;font-size:30px;font-weight:700;color:#fff;}
+.lgt{font-family:'Rajdhani',sans-serif;font-size:22px;font-weight:700;color:#fff;margin-bottom:3px;}
+.lgs{font-size:12px;color:rgba(255,255,255,.4);margin-bottom:20px;}
+.ainp{width:100%;padding:10px 12px;background:rgba(255,255,255,.07);border:1.5px solid rgba(255,255,255,.12);border-radius:10px;color:#fff;font-size:14px;margin-bottom:11px;}
+.ainp:focus{border-color:#e8001e;}
+
+/* LAYOUT */
+body.pc #sidebar{display:flex;}
+body.pc #main{margin-left:var(--sdw);}
+body.pc #mobtop,body.pc #mobbot{display:none;}
+body.ph #sidebar{display:none;}
+body.ph #main{margin-left:0;padding-top:56px;padding-bottom:70px;}
+body.ph #mobtop,body.ph #mobbot{display:flex;}
+
+/* SIDEBAR */
+#sidebar{position:fixed;top:0;left:0;width:var(--sdw);height:100vh;background:var(--sd);flex-direction:column;z-index:500;overflow-y:auto;}
+.sdhd{padding:16px;border-bottom:1px solid rgba(255,255,255,.07);}
+.sdlogo{display:flex;align-items:center;gap:10px;margin-bottom:10px;}
+.sdlico{width:36px;height:36px;border-radius:9px;background:linear-gradient(135deg,#e8001e,#ff6b35);display:flex;align-items:center;justify-content:center;font-family:'Rajdhani',sans-serif;font-size:18px;font-weight:700;color:#fff;}
+.sdapt{font-family:'Rajdhani',sans-serif;font-size:16px;font-weight:700;color:#fff;}
+.sdtag{font-size:10px;color:rgba(232,0,30,.8);letter-spacing:1.5px;text-transform:uppercase;}
+.sdmode{display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.06);border-radius:8px;padding:6px 10px;font-size:11px;color:rgba(255,255,255,.55);cursor:pointer;border:none;width:100%;text-align:left;font-family:var(--font);}
+.sdnav{flex:1;padding:8px 0;}
+.sdlbl{padding:10px 16px 3px;font-size:9px;color:rgba(255,255,255,.3);text-transform:uppercase;letter-spacing:2px;font-weight:700;}
+.sdi{display:flex;align-items:center;gap:10px;padding:9px 16px;cursor:pointer;font-size:12.5px;font-weight:500;color:rgba(255,255,255,.6);border-left:3px solid transparent;transition:all .15s;}
+.sdi:hover,.sdi.act{background:rgba(232,0,30,.08);border-left-color:#e8001e;color:#fff;}
+.sdico{font-size:16px;width:22px;text-align:center;}
+.sdbdg{background:#e8001e;color:#fff;border-radius:10px;padding:1px 6px;font-size:9px;font-weight:700;margin-left:auto;}
+.sdft{padding:12px 16px;border-top:1px solid rgba(255,255,255,.07);}
+.sdout{display:flex;align-items:center;gap:8px;color:rgba(232,0,30,.8);cursor:pointer;font-size:12.5px;font-weight:600;}
+
+/* MOB TOP */
+#mobtop{position:fixed;top:0;left:0;right:0;z-index:500;height:56px;background:var(--sd);align-items:center;justify-content:space-between;padding:0 14px;box-shadow:0 2px 12px rgba(0,0,0,.4);}
+.mtlogo{width:30px;height:30px;border-radius:8px;background:linear-gradient(135deg,#e8001e,#ff6b35);display:flex;align-items:center;justify-content:center;font-family:'Rajdhani',sans-serif;font-size:14px;font-weight:700;color:#fff;}
+.mtn{font-family:'Rajdhani',sans-serif;font-size:14px;font-weight:700;color:#fff;}
+.mtbtn{width:34px;height:34px;background:rgba(255,255,255,.07);border-radius:8px;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:16px;border:none;color:#fff;}
+
+/* MOB BOTTOM */
+#mobbot{position:fixed;bottom:0;left:0;right:0;z-index:500;height:60px;background:var(--sd);border-top:1px solid rgba(255,255,255,.08);align-items:stretch;}
+.mbn{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;cursor:pointer;color:rgba(255,255,255,.4);}
+.mbn.act{color:#e8001e;}
+.mbnico{font-size:18px;}
+.mbnlbl{font-size:8px;font-weight:700;text-transform:uppercase;}
+
+/* DRAWER */
+#drawer{position:fixed;inset:0;z-index:800;display:none;}
+#drawer.show{display:block;}
+#drawbg{position:absolute;inset:0;background:rgba(0,0,0,.6);}
+#drawcont{position:absolute;top:0;left:0;width:260px;height:100%;background:var(--sd);overflow-y:auto;}
+
+/* MAIN */
+#main{padding:24px;min-height:100vh;}
+.page{display:none;}
+.page.on{display:block;}
+.pgt{font-family:'Rajdhani',sans-serif;font-size:24px;font-weight:700;margin-bottom:4px;}
+.pgs{font-size:13px;color:var(--t2);margin-bottom:20px;}
+
+/* STATS GRID */
+.sg{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px;margin-bottom:22px;}
+.sc{background:var(--card);border:1.5px solid var(--br);border-radius:14px;padding:16px;}
+.scv{font-family:'Rajdhani',sans-serif;font-size:28px;font-weight:700;margin-top:4px;}
+.scl{font-size:12px;color:var(--t2);}
+.cred{color:#e8001e;}.cgold{color:#d4a012;}.cgrn{color:#00a854;}.cblu{color:#1a6eff;}.cpur{color:#7c3aed;}.cor{color:#e07000;}
+
+/* CARD & TABLE */
+.ht{font-family:'Rajdhani',sans-serif;font-size:18px;font-weight:700;margin-bottom:12px;display:flex;align-items:center;gap:7px;}
+.ht::before{content:'';width:4px;height:17px;background:#e8001e;border-radius:2px;}
+.card{background:var(--card);border:1.5px solid var(--br);border-radius:14px;padding:18px;margin-bottom:16px;}
+.chd{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;flex-wrap:wrap;gap:8px;}
+.ctl{font-family:'Rajdhani',sans-serif;font-size:16px;font-weight:700;}
+.twrap{background:var(--card);border:1.5px solid var(--br);border-radius:14px;overflow:hidden;margin-bottom:18px;}
+.thead{padding:12px 16px;border-bottom:1.5px solid var(--br);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;}
+.ttl{font-family:'Rajdhani',sans-serif;font-size:15px;font-weight:700;}
+.tscroll{overflow-x:auto;}
+table{width:100%;border-collapse:collapse;font-size:13px;}
+th{padding:10px 12px;text-align:left;background:var(--bg2);color:var(--t2);font-weight:700;font-size:11px;text-transform:uppercase;letter-spacing:.5px;white-space:nowrap;}
+td{padding:10px 12px;border-top:1px solid var(--br);vertical-align:middle;}
+tr:hover td{background:rgba(232,0,30,.02);}
+
+/* BADGES */
+.bdg{display:inline-flex;padding:2px 8px;border-radius:20px;font-size:11px;font-weight:700;}
+.bpend{background:#fff8ed;color:#a06000;}.bappv{background:#e6f9f0;color:#00a854;}.brejt{background:#fff0f2;color:#e8001e;}.bopen{background:#fff0f2;color:#e8001e;}
+
+/* FORM */
+.fg{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+@media(max-width:600px){.fg{grid-template-columns:1fr;}}
+.lbl{font-size:12px;color:var(--t2);margin-bottom:5px;display:block;font-weight:600;}
+.ig{margin-bottom:13px;}
+.inp{width:100%;padding:10px 12px;background:var(--bg2);border:1.5px solid var(--br);border-radius:10px;color:var(--tx);font-size:14px;transition:border-color .18s;}
+.inp:focus{border-color:#e8001e;}
+textarea.inp{resize:vertical;}
+
+/* BUTTONS */
+.btn{display:block;width:100%;padding:11px;text-align:center;border-radius:10px;font-size:14px;font-weight:700;cursor:pointer;font-family:var(--font);border:none;}
+.btr{background:linear-gradient(135deg,#e8001e,#b0001a);color:#fff;}
+.btg{background:var(--green);color:#fff;}
+.btb{background:var(--blue);color:#fff;}
+.btw{background:var(--bg2);color:var(--tx);border:1.5px solid var(--br);}
+.bts{padding:7px 14px;font-size:12px;font-weight:700;border-radius:8px;display:inline-block;}
+.ab{display:inline-flex;align-items:center;gap:5px;padding:5px 11px;border-radius:7px;font-size:11.5px;font-weight:700;cursor:pointer;border:none;font-family:var(--font);}
+.ared{background:#fff0f2;color:#e8001e;}.agrn{background:#e6f9f0;color:#00a854;}.ablu{background:#e8f0ff;color:#1a6eff;}.agold{background:rgba(212,160,18,.12);color:#a06000;}.apur{background:#f5f0ff;color:#7c3aed;}.adk{background:#0d0d14;color:#fff;}
+.arow{display:flex;align-items:center;gap:6px;flex-wrap:wrap;}
+
+/* SEARCH */
+.sinp{flex:1;min-width:180px;padding:8px 12px;background:var(--bg2);border:1.5px solid var(--br);border-radius:9px;color:var(--tx);font-size:13px;}
+
+/* TOGGLE */
+.tog{display:flex;align-items:center;gap:10px;padding:14px;background:var(--bg2);border-radius:11px;margin-bottom:12px;}
+.togn{font-size:13px;font-weight:700;flex:1;}
+.togs{font-size:11px;color:var(--t2);margin-top:2px;}
+.sw{width:44px;height:24px;border-radius:12px;background:#ddd;position:relative;cursor:pointer;flex-shrink:0;transition:background .25s;}
+.sw.on{background:#e8001e;}
+.swk{position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:transform .28s;box-shadow:0 1px 4px rgba(0,0,0,.2);}
+.sw.on .swk{transform:translateX(20px);}
+
+/* CHAT */
+.chatarea{background:var(--bg2);border-radius:12px;padding:14px;height:320px;overflow-y:auto;display:flex;flex-direction:column;gap:9px;margin-bottom:11px;}
+.cm{padding:8px 11px;border-radius:10px;font-size:12.5px;max-width:75%;}
+.cm-a{background:linear-gradient(135deg,#e8001e,#b0001a);color:#fff;align-self:flex-end;}
+.cm-u{background:var(--card);color:var(--tx);align-self:flex-start;border:1.5px solid var(--br);}
+.cmnm{font-size:10px;font-weight:700;margin-bottom:3px;opacity:.7;}
+
+/* BOXES */
+.warn{background:#fff8ed;border:1.5px solid #ffd88a;border-radius:10px;padding:10px 13px;font-size:12px;color:#a06000;line-height:1.6;margin:9px 0;}
+.info{background:#f0f6ff;border:1.5px solid #b8d5ff;border-radius:10px;padding:10px 13px;font-size:12px;color:#1a4ea0;line-height:1.6;margin:9px 0;}
+
+/* MODAL */
+.mo{position:fixed;inset:0;z-index:2000;background:rgba(0,0,0,.65);backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;padding:16px;opacity:0;pointer-events:none;transition:opacity .25s;}
+.mo.show{opacity:1;pointer-events:all;}
+.mobx{background:var(--card);border-radius:16px;padding:22px;width:100%;max-width:540px;max-height:90vh;overflow-y:auto;}
+.mohd{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;}
+.mot{font-family:'Rajdhani',sans-serif;font-size:18px;font-weight:700;}
+.mox{background:var(--bg2);border:none;border-radius:8px;padding:5px 10px;font-size:14px;cursor:pointer;color:var(--tx);}
+
+/* SLOT */
+.slotbig{display:inline-block;background:linear-gradient(135deg,#7c3aed,#4f1faf);color:#fff;font-family:'Rajdhani',sans-serif;font-size:15px;font-weight:700;padding:3px 10px;border-radius:7px;letter-spacing:1.5px;}
+
+/* TOAST */
+#toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(14px);z-index:9990;background:var(--card);border:1.5px solid var(--br);border-radius:10px;padding:9px 18px;font-size:13px;font-weight:600;opacity:0;transition:all .28s;pointer-events:none;white-space:nowrap;box-shadow:0 4px 20px rgba(0,0,0,.15);color:var(--tx);}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+#toast.s{border-color:#b7e8d0;color:#00a854;}
+#toast.e{border-color:#ffd0d5;color:#e8001e;}
+#toast.i{border-color:#b5d0ff;color:#1a6eff;}
+
+.emp{text-align:center;padding:30px 20px;color:var(--t2);}
+.quick-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:12px;margin-bottom:20px;}
+.quick-card{background:var(--card);border:1.5px solid var(--br);border-radius:14px;padding:14px;text-align:center;cursor:pointer;transition:border-color .18s;}
+.quick-card:hover{border-color:#e8001e;}
+</style>
+</head>
+<body class="pc">
+
+<!-- LOADING -->
+<div id="adld">
+  <div class="adll">R</div>
+  <div class="adln">Raj Esports Admin</div>
+  <div class="adlb"><div class="adlbf"></div></div>
+</div>
+
+<!-- SIDEBAR -->
+<div id="sidebar">
+  <div class="sdhd">
+    <div class="sdlogo">
+      <div class="sdlico">R</div>
+      <div><div class="sdapt">Raj Esports</div><div class="sdtag">Admin Panel</div></div>
+    </div>
+    <button class="sdmode" onclick="togMode()">📱 Phone Mode</button>
+  </div>
+  <div class="sdnav" id="sdnav"></div>
+</div>
+
+<!-- MOB TOP -->
+<div id="mobtop" style="display:none">
+  <div style="display:flex;align-items:center;gap:9px">
+    <div class="mtlogo">R</div>
+    <div class="mtn">Raj Esports Admin</div>
+  </div>
+  <div style="display:flex;gap:8px">
+    <div class="mtbtn" onclick="togMode()">🖥️</div>
+    <div class="mtbtn" onclick="openDrawer()">☰</div>
+  </div>
+</div>
+
+<!-- MOB BOTTOM -->
+<div id="mobbot" style="display:none">
+  <div class="mbn act" id="mbn-dash" onclick="goP('dash')"><div class="mbnico">📊</div><span class="mbnlbl">Dash</span></div>
+  <div class="mbn" id="mbn-tour" onclick="goP('tour')"><div class="mbnico">🏆</div><span class="mbnlbl">Tour</span></div>
+  <div class="mbn" id="mbn-users" onclick="goP('users')"><div class="mbnico">👥</div><span class="mbnlbl">Users</span></div>
+  <div class="mbn" id="mbn-pay" onclick="goP('pay')"><div class="mbnico">💳</div><span class="mbnlbl">Pay</span></div>
+  <div class="mbn" id="mbn-more" onclick="openDrawer()"><div class="mbnico">⋮</div><span class="mbnlbl">More</span></div>
+</div>
+
+<!-- DRAWER -->
+<div id="drawer">
+  <div id="drawbg" onclick="closeDrawer()"></div>
+  <div id="drawcont">
+    <div class="sdhd"><div class="sdlogo"><div class="sdlico">R</div><div><div class="sdapt">Admin Panel</div><div class="sdtag">Raj Esports</div></div></div></div>
+    <div class="sdnav" id="mobnav"></div>
+  </div>
+</div>
+
+<!-- MAIN -->
+<div id="main">
+
+<!-- DASHBOARD -->
+<div class="page on" id="pg-dash">
+  <div class="pgt">📊 Dashboard</div>
+  <div class="pgs">Welcome back, Admin!</div>
+  <div class="sg">
+    <div class="sc"><div style="font-size:20px">🏆</div><div class="scv cred" id="ds-t">—</div><div class="scl">Tournaments</div></div>
+    <div class="sc"><div style="font-size:20px">👥</div><div class="scv cblu" id="ds-u">—</div><div class="scl">Total Users</div></div>
+    <div class="sc"><div style="font-size:20px">💳</div><div class="scv cgold" id="ds-pp">—</div><div class="scl">Pending Payments</div></div>
+    <div class="sc"><div style="font-size:20px">💸</div><div class="scv cgrn" id="ds-pw">—</div><div class="scl">Pending Withdrawals</div></div>
+    <div class="sc"><div style="font-size:20px">🎫</div><div class="scv cor" id="ds-tk">—</div><div class="scl">Open Tickets</div></div>
+    <div class="sc"><div style="font-size:20px">⭐</div><div class="scv cgold" id="ds-vr">—</div><div class="scl">VIP Requests</div></div>
+    <div class="sc"><div style="font-size:20px">🚨</div><div class="scv cred" id="ds-rp">—</div><div class="scl">Reports</div></div>
+    <div class="sc"><div style="font-size:20px">💬</div><div class="scv cgrn" id="ds-fb">—</div><div class="scl">Feedback</div></div>
+  </div>
+  <div class="quick-grid">
+    <div class="quick-card" onclick="goP('tour')"><div style="font-size:26px;margin-bottom:5px">🏆</div><div style="font-family:'Rajdhani',sans-serif;font-size:13px;font-weight:700">Create Tournament</div></div>
+    <div class="quick-card" onclick="goP('notif')"><div style="font-size:26px;margin-bottom:5px">📢</div><div style="font-family:'Rajdhani',sans-serif;font-size:13px;font-weight:700">Send Notification</div></div>
+    <div class="quick-card" onclick="goP('pay')"><div style="font-size:26px;margin-bottom:5px">💳</div><div style="font-family:'Rajdhani',sans-serif;font-size:13px;font-weight:700">Approve Payments</div></div>
+    <div class="quick-card" onclick="goP('settings')"><div style="font-size:26px;margin-bottom:5px">⚙️</div><div style="font-family:'Rajdhani',sans-serif;font-size:13px;font-weight:700">App Settings</div></div>
+    <div class="quick-card" onclick="goP('feedback')"><div style="font-size:26px;margin-bottom:5px">💬</div><div style="font-family:'Rajdhani',sans-serif;font-size:13px;font-weight:700">User Feedback</div></div>
+    <div class="quick-card" onclick="goP('download-mgr')"><div style="font-size:26px;margin-bottom:5px">📥</div><div style="font-family:'Rajdhani',sans-serif;font-size:13px;font-weight:700">Download Link</div></div>
+  </div>
+  <div class="card" id="ds-info"><div style="color:var(--t2);font-size:13px">Loading settings info…</div></div>
+</div>
+
+<!-- TOURNAMENTS -->
+<div class="page" id="pg-tour">
+  <div class="pgt">🏆 Tournaments</div>
+  <div class="pgs">Create, edit, manage all tournaments.</div>
+  <div class="card">
+    <div class="ht" id="tformtit">Create Tournament</div>
+    <div class="fg">
+      <div class="ig"><label class="lbl">Name *</label><input class="inp" id="tf-nm" placeholder="e.g. Solo Blitz #12"/></div>
+      <div class="ig"><label class="lbl">Mode</label><select class="inp" id="tf-mode"><option>Solo</option><option>Duo</option><option>Squad</option></select></div>
+      <div class="ig"><label class="lbl">Match Type</label><select class="inp" id="tf-mtype"><option>BR</option><option>CS</option><option>Clash Squad</option></select></div>
+      <div class="ig"><label class="lbl">Map</label><select class="inp" id="tf-map"><option>Bermuda</option><option>Kalahari</option><option>Purgatory</option><option>Alpine</option><option>Nexterra</option></select></div>
+      <div class="ig"><label class="lbl">Match Time (IST)</label><input class="inp" type="datetime-local" id="tf-time"/></div>
+      <div class="ig"><label class="lbl">Total Slots</label><input class="inp" type="number" id="tf-slots" value="48"/></div>
+      <div class="ig"><label class="lbl">Entry Fee (₹)</label><input class="inp" type="number" id="tf-fee" placeholder="30"/></div>
+      <div class="ig"><label class="lbl">Prize Pool (₹)</label><input class="inp" type="number" id="tf-prize" placeholder="1000"/></div>
+      <div class="ig"><label class="lbl">Per Kill Bonus (₹)</label><input class="inp" type="number" id="tf-kill" placeholder="2"/></div>
+      <div class="ig"><label class="lbl">VIP Only?</label><select class="inp" id="tf-vip"><option value="false">No — Open to All</option><option value="true">Yes — VIP Only</option></select></div>
+    </div>
+    <div class="ig"><label class="lbl">Banner Image URL</label><input class="inp" id="tf-banner" placeholder="https://…/banner.jpg"/></div>
+    <div class="ig"><label class="lbl">Description</label><textarea class="inp" id="tf-desc" rows="2" placeholder="Tournament info…"></textarea></div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:6px">
+      <button class="btn btr bts" onclick="saveTour()" id="tf-btn">Create Tournament</button>
+      <button class="btn btw bts" onclick="clearTF()">Clear</button>
+    </div>
+  </div>
+  <div class="twrap">
+    <div class="thead"><div class="ttl">All Tournaments</div><input class="sinp" id="tsrch" placeholder="Search…" oninput="filterTours()" style="max-width:220px"/></div>
+    <div id="tourlist"><div class="emp">Loading…</div></div>
+  </div>
+</div>
+
+<!-- MATCH CONTROL -->
+<div class="page" id="pg-match">
+  <div class="pgt">🎮 Match Control</div>
+  <div class="pgs">Set Room ID & Password for ongoing matches.</div>
+  <div class="twrap">
+    <div class="thead"><div class="ttl">Ongoing Matches</div></div>
+    <div id="matchlist"><div class="emp">No ongoing matches</div></div>
+  </div>
+</div>
+
+<!-- JOINED PLAYERS -->
+<div class="page" id="pg-joined">
+  <div class="pgt">🎯 Joined Players</div>
+  <div class="pgs">Slot numbers shown as Slot #1, Slot #2…</div>
+  <div class="ig"><label class="lbl">Select Tournament</label><select class="inp" id="jp-tour" onchange="loadJP()" style="max-width:400px"><option value="">-- Select --</option></select></div>
+  <div class="twrap">
+    <div class="thead"><div class="ttl">Players</div><button class="ab adk bts" onclick="dlJoinedPDF()">📥 Download PDF</button></div>
+    <div class="tscroll"><table><thead><tr><th>#</th><th>Slot</th><th>Player</th><th>FF UID</th><th>Phone</th><th>Joined</th></tr></thead><tbody id="jptbody"><tr><td colspan="6" class="emp">Select tournament above</td></tr></tbody></table></div>
+  </div>
+</div>
+
+<!-- SPECTATORS -->
+<div class="page" id="pg-spectators">
+  <div class="pgt">👁️ Spectators</div>
+  <div class="pgs">Free spectators for each tournament.</div>
+  <div class="ig"><label class="lbl">Select Tournament</label><select class="inp" id="sp-tour" onchange="loadSpectators()" style="max-width:400px"><option value="">-- Select --</option></select></div>
+  <div class="twrap">
+    <div class="thead"><div class="ttl">Spectators List</div></div>
+    <div class="tscroll"><table><thead><tr><th>#</th><th>Game Name</th><th>FF UID</th><th>Phone</th><th>Registered</th></tr></thead><tbody id="spectbody"><tr><td colspan="5" class="emp">Select tournament</td></tr></tbody></table></div>
+  </div>
+</div>
+
+<!-- PUBLISH RESULTS -->
+<div class="page" id="pg-results">
+  <div class="pgt">📊 Publish Results</div>
+  <div class="pgs">Enter results — prizes auto-credited to wallets.</div>
+  <div class="ig"><label class="lbl">Select Tournament</label><select class="inp" id="res-tour" onchange="loadResP()" style="max-width:400px"><option value="">-- Select --</option></select></div>
+  <div id="resplist"></div>
+  <button class="btn btr bts" id="resbtn" onclick="publishRes()" style="display:none;max-width:280px">💾 Save Results & Credit Prizes</button>
+</div>
+
+<!-- USERS -->
+<div class="page" id="pg-users">
+  <div class="pgt">👥 User Management</div>
+  <div class="pgs">View, ban/unban, wallet adjust, VIP grant.</div>
+  <div style="display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap">
+    <input class="sinp" id="usrq" placeholder="Search name, email, UID…" oninput="filterUsers()"/>
+    <select class="inp" id="usrf" onchange="filterUsers()" style="padding:8px 12px;border-radius:9px;width:auto"><option value="all">All Users</option><option value="vip">VIP Only</option><option value="banned">Banned</option></select>
+  </div>
+  <div class="twrap"><div class="tscroll"><table><thead><tr><th>Name / Email</th><th>Phone</th><th>FF UID</th><th>Balance</th><th>XP</th><th>Status</th><th>Actions</th></tr></thead><tbody id="usrtbody"><tr><td colspan="7" class="emp">Loading…</td></tr></tbody></table></div></div>
+</div>
+
+<!-- PAYMENTS -->
+<div class="page" id="pg-pay">
+  <div class="pgt">💳 Payment Requests</div>
+  <div class="pgs">Approve or reject wallet top-up requests.</div>
+  <div class="twrap"><div class="tscroll"><table><thead><tr><th>User</th><th>Amount</th><th>UTR Ref</th><th>Date</th><th>Status</th><th>Actions</th></tr></thead><tbody id="paybody"><tr><td colspan="6" class="emp">Loading…</td></tr></tbody></table></div></div>
+</div>
+
+<!-- WITHDRAWALS -->
+<div class="page" id="pg-wd">
+  <div class="pgt">💸 Withdrawal Requests</div>
+  <div class="pgs">Process withdrawals. Range: ₹10 – ₹10,000 per request.</div>
+  <div class="twrap"><div class="tscroll"><table><thead><tr><th>Name</th><th>UPI ID</th><th>Amount</th><th>Phone</th><th>Date</th><th>Status</th><th>Actions</th></tr></thead><tbody id="wdbody"><tr><td colspan="7" class="emp">Loading…</td></tr></tbody></table></div></div>
+</div>
+
+<!-- BANNERS -->
+<div class="page" id="pg-banners">
+  <div class="pgt">🖼️ Banner Settings</div>
+  <div class="pgs">4 banner slots. Auto-slides, no arrows.</div>
+  <div class="card">
+    <div class="ht">Image URLs</div>
+    <div class="info">Recommended size: 800×300px. Banners auto-slide every 3.5 seconds on home screen.</div>
+    <div class="ig"><label class="lbl">Banner 1</label><input class="inp" id="b1" placeholder="https://…/banner1.jpg" oninput="updBPrev()"/></div>
+    <div class="ig"><label class="lbl">Banner 2</label><input class="inp" id="b2" placeholder="https://…/banner2.jpg" oninput="updBPrev()"/></div>
+    <div class="ig"><label class="lbl">Banner 3</label><input class="inp" id="b3" placeholder="https://…/banner3.jpg" oninput="updBPrev()"/></div>
+    <div class="ig"><label class="lbl">Banner 4</label><input class="inp" id="b4" placeholder="https://…/banner4.jpg" oninput="updBPrev()"/></div>
+    <button class="btn btr bts" onclick="saveBanners()">Save All Banners</button>
+  </div>
+  <div class="card">
+    <div class="ht">Live Previews</div>
+    <div id="bprev" style="display:grid;grid-template-columns:1fr 1fr;gap:10px"></div>
+  </div>
+</div>
+
+<!-- NOTIFICATIONS -->
+<div class="page" id="pg-notif">
+  <div class="pgt">📢 Send Notification</div>
+  <div class="pgs">Broadcasts to all users — shows as popup on their screen.</div>
+  <div class="card">
+    <div class="ig"><label class="lbl">Title</label><input class="inp" id="nf-title" placeholder="e.g. 🎮 Match Starting Soon!"/></div>
+    <div class="ig"><label class="lbl">Message</label><textarea class="inp" id="nf-msg" rows="3" placeholder="Your message…"></textarea></div>
+    <div class="ig"><label class="lbl">Type</label><select class="inp" id="nf-type"><option>General</option><option>Match Starting</option><option>Room Published</option><option>Results Ready</option><option>Redeem Code</option><option>Maintenance</option></select></div>
+    <button class="btn btr bts" onclick="sendNotif()">📢 Broadcast to All</button>
+  </div>
+  <div class="twrap">
+    <div class="thead"><div class="ttl">Recent Notifications</div></div>
+    <div id="notiflist"><div class="emp">No notifications yet</div></div>
+  </div>
+</div>
+
+<!-- TICKETS -->
+<div class="page" id="pg-tickets">
+  <div class="pgt">🎫 Support Tickets</div>
+  <div class="pgs">View and reply to user support tickets.</div>
+  <div class="twrap"><div class="tscroll"><table><thead><tr><th>Ticket ID</th><th>User</th><th>Category</th><th>Description</th><th>Status</th><th>Actions</th></tr></thead><tbody id="tkttbody"><tr><td colspan="6" class="emp">Loading…</td></tr></tbody></table></div></div>
+</div>
+
+<!-- REPORTS -->
+<div class="page" id="pg-reports">
+  <div class="pgt">🚨 Hacker Reports</div>
+  <div class="pgs">Review player hacker reports.</div>
+  <div class="twrap"><div class="tscroll"><table><thead><tr><th>Tournament</th><th>Hacker UID</th><th>Name</th><th>Reason</th><th>Status</th><th>Actions</th></tr></thead><tbody id="rpttbody"><tr><td colspan="6" class="emp">Loading…</td></tr></tbody></table></div></div>
+</div>
+
+<!-- VIP REQUESTS -->
+<div class="page" id="pg-vip">
+  <div class="pgt">⭐ VIP Requests</div>
+  <div class="pgs">VIP Support Phone: 8170081466 (shown to VIP users only).</div>
+  <div class="twrap"><div class="tscroll"><table><thead><tr><th>User</th><th>Email</th><th>Date</th><th>Status</th><th>Actions</th></tr></thead><tbody id="viptbody"><tr><td colspan="5" class="emp">Loading…</td></tr></tbody></table></div></div>
+</div>
+
+<!-- LIVE CHAT -->
+<div class="page" id="pg-chat">
+  <div class="pgt">💬 Live Chat</div>
+  <div class="pgs">Reply to user messages in real-time.</div>
+  <div class="card">
+    <div class="chatarea" id="admchat"></div>
+    <div style="display:flex;gap:8px">
+      <input class="inp" style="flex:1" id="admchatinp" placeholder="Type admin reply…" onkeypress="if(event.key==='Enter')sendAdmChat()"/>
+      <button class="btn btg bts" onclick="sendAdmChat()">Send</button>
+    </div>
+  </div>
+</div>
+
+<!-- FEEDBACK -->
+<div class="page" id="pg-feedback">
+  <div class="pgt">💬 User Feedback</div>
+  <div class="pgs">Read what users say. Multilingual.</div>
+  <div style="display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap">
+    <select class="inp sinp" id="fb-lang" onchange="loadFeedback()" style="max-width:200px"><option value="all">All Languages</option><option value="en">English</option><option value="hi">Hindi</option><option value="bn">Bengali</option><option value="ta">Tamil</option><option value="te">Telugu</option></select>
+    <select class="inp sinp" id="fb-sort" onchange="loadFeedback()" style="max-width:200px"><option value="new">Newest First</option><option value="rating">By Rating</option></select>
+  </div>
+  <div id="feedbacklist"><div class="emp">Loading feedback…</div></div>
+</div>
+
+<!-- REDEEM CODES -->
+<div class="page" id="pg-redeem">
+  <div class="pgt">🎁 Redeem Codes</div>
+  <div class="pgs">Create codes for special events and rewards.</div>
+  <div class="card">
+    <div class="fg">
+      <div class="ig"><label class="lbl">Code (UPPERCASE)</label><input class="inp" id="rc-code" placeholder="RAJ100" style="text-transform:uppercase"/></div>
+      <div class="ig"><label class="lbl">Wallet Amount (₹)</label><input class="inp" type="number" id="rc-amt" placeholder="50"/></div>
+      <div class="ig"><label class="lbl">Max Uses (0=unlimited)</label><input class="inp" type="number" id="rc-max" value="100"/></div>
+      <div class="ig"><label class="lbl">Active</label><select class="inp" id="rc-active"><option value="true">Yes</option><option value="false">No</option></select></div>
+    </div>
+    <button class="btn btg bts" onclick="createCode()">+ Create Code</button>
+  </div>
+  <div class="twrap"><div class="tscroll"><table><thead><tr><th>Code</th><th>Amount</th><th>Max Uses</th><th>Used</th><th>Active</th><th>Actions</th></tr></thead><tbody id="rdmtbody"><tr><td colspan="6" class="emp">Loading…</td></tr></tbody></table></div></div>
+</div>
+
+<!-- LEADERBOARD -->
+<div class="page" id="pg-lb">
+  <div class="pgt">🏆 Leaderboard</div>
+  <div class="pgs">Manage leaderboard entries manually.</div>
+  <div class="card">
+    <div class="fg">
+      <div class="ig"><label class="lbl">Player Name</label><input class="inp" id="lb-nm" placeholder="Player name"/></div>
+      <div class="ig"><label class="lbl">Total Kills</label><input class="inp" type="number" id="lb-k" placeholder="0"/></div>
+      <div class="ig"><label class="lbl">Total Matches</label><input class="inp" type="number" id="lb-m" placeholder="0"/></div>
+      <div class="ig"><label class="lbl">Total Earnings (₹)</label><input class="inp" type="number" id="lb-e" placeholder="0"/></div>
+    </div>
+    <button class="btn btg bts" onclick="addLB()">+ Add Entry</button>
+  </div>
+  <div class="twrap"><div class="tscroll"><table><thead><tr><th>Name</th><th>Kills</th><th>Matches</th><th>Earnings</th><th>Actions</th></tr></thead><tbody id="lbtbody"><tr><td colspan="4" class="emp">Loading…</td></tr></tbody></table></div></div>
+</div>
+
+<!-- DOWNLOAD MANAGER -->
+<div class="page" id="pg-download-mgr">
+  <div class="pgt">📥 Download Link Manager</div>
+  <div class="pgs">Set APK / Play Store download link shown on Download App page.</div>
+  <div class="card">
+    <div class="ig"><label class="lbl">Download URL (APK or Store Link)</label><input class="inp" id="dl-url" placeholder="https://example.com/rajapp.apk"/></div>
+    <div class="ig"><label class="lbl">Button Message</label><input class="inp" id="dl-msg" placeholder="Download Official Raj Esports App"/></div>
+    <div class="ig"><label class="lbl">Sub Message (small text)</label><input class="inp" id="dl-submsg" placeholder="Free · Android · v1.0"/></div>
+    <button class="btn btr bts" onclick="saveDownloadLink()">💾 Save Download Settings</button>
+  </div>
+  <div class="info">💡 Users tap the Download button in app to open this link. Works with APK direct links, Google Play, etc.</div>
+</div>
+
+<!-- ROSTER PRINT -->
+<div class="page" id="pg-roster">
+  <div class="pgt">📋 Roster Print (A4 PDF)</div>
+  <div class="pgs">Generate official A4 roster with slots, UIDs, prize info.</div>
+  <div class="card">
+    <div class="ig"><label class="lbl">Select Tournament</label><select class="inp" id="roster-tour" style="max-width:400px"><option value="">-- Select --</option></select></div>
+    <button class="btn btr bts" onclick="genRoster()">📋 Generate A4 Roster</button>
+  </div>
+  <div id="rosterpreview" style="margin-top:18px;overflow-x:auto"></div>
+</div>
+
+<!-- WINNER CARD -->
+<div class="page" id="pg-wincard">
+  <div class="pgt">🏅 Winner Card Maker</div>
+  <div class="pgs">Create winner announcement cards. Download as PDF.</div>
+  <div class="card">
+    <div class="ig"><label class="lbl">Tournament Name</label><input class="inp" id="wc-tn" placeholder="Solo Blitz #12"/></div>
+    <div class="ig"><label class="lbl">Match Date</label><input class="inp" type="date" id="wc-dt"/></div>
+    <div id="wcplist"></div>
+    <button class="btn btw bts" onclick="addWCRow()" style="margin-top:8px">+ Add Player</button>
+    <div style="display:flex;gap:10px;margin-top:14px;flex-wrap:wrap">
+      <button class="btn btr bts" onclick="previewWC()">👁️ Preview Card</button>
+      <button class="btn btb bts" onclick="dlWC()">📥 Download PDF</button>
+    </div>
+  </div>
+  <div id="wcpreview" style="margin-top:18px"></div>
+</div>
+
+<!-- APP SETTINGS -->
+<div class="page" id="pg-settings">
+  <div class="pgt">⚙️ App Settings</div>
+  <div class="pgs">Configure payments, music, videos, maintenance & more.</div>
+
+  <!-- Payment -->
+  <div class="card">
+    <div class="ht">💳 Payment & Links</div>
+    <div class="ig"><label class="lbl">UPI ID</label><input class="inp" id="st-upi" placeholder="fvraj@fam"/></div>
+    <div class="ig"><label class="lbl">QR Code Image URL</label><input class="inp" id="st-qr" placeholder="https://…/qr.png"/></div>
+    <div class="ig"><label class="lbl">📢 Ticker / Announcement</label><input class="inp" id="st-ticker" placeholder="🔥 Raj Esports — Join Now!"/></div>
+    <div class="ig"><label class="lbl">App Name</label><input class="inp" id="st-appname" placeholder="Raj Esports Tournament"/></div>
+    <div class="ig"><label class="lbl">WhatsApp Channel Link</label><input class="inp" id="st-wa" placeholder="https://chat.whatsapp.com/…"/></div>
+    <div class="ig"><label class="lbl">YouTube Channel Link</label><input class="inp" id="st-yt" placeholder="https://youtube.com/@RajEsports"/></div>
+    <button class="btn btr bts" onclick="saveSettings()">💾 Save Payment & Links</button>
+  </div>
+
+  <!-- Music -->
+  <div class="card">
+    <div class="ht">🎵 Music Player</div>
+    <div class="info">Set the song shown in Music section of user app. Users play manually — no autoplay.</div>
+    <div class="ig"><label class="lbl">Song Title</label><input class="inp" id="st-song-title" placeholder="Raj Esports Anthem"/></div>
+    <div class="ig"><label class="lbl">Artist Name</label><input class="inp" id="st-song-artist" placeholder="DJ Raj"/></div>
+    <div class="ig"><label class="lbl">Audio URL (.mp3 direct link)</label><input class="inp" id="st-song-url" placeholder="https://…/song.mp3"/></div>
+    <div class="ig"><label class="lbl">Cover Image URL</label><input class="inp" id="st-song-cover" placeholder="https://…/cover.jpg"/></div>
+    <button class="btn btr bts" onclick="saveSong()">🎵 Save Song</button>
+  </div>
+
+  <!-- Video Song -->
+  <div class="card">
+    <div class="ht">🎬 Music Video (YouTube)</div>
+    <div class="tog">
+      <div style="font-size:20px">🎬</div>
+      <div style="flex:1"><div class="togn">Show Music Video</div><div class="togs">When ON — video section appears in Music page</div></div>
+      <div class="sw" id="videoSongSW" onclick="togSW('videoSongSW','videoSongOn')"><div class="swk"></div></div>
+    </div>
+    <div class="ig"><label class="lbl">YouTube Video URL</label><input class="inp" id="st-video-song" placeholder="https://www.youtube.com/watch?v=…"/></div>
+    <button class="btn btr bts" onclick="saveVideoSong()">💾 Save Video Song</button>
+  </div>
+
+  <!-- Setup Video -->
+  <div class="card">
+    <div class="ht">📖 Setup / Tutorial Video</div>
+    <div class="tog">
+      <div style="font-size:20px">📖</div>
+      <div style="flex:1"><div class="togn">Show Setup Video</div><div class="togs">Turns ON/OFF tutorial video in How to Use section</div></div>
+      <div class="sw" id="setupVidSW" onclick="togSW('setupVidSW','setupVideoOn')"><div class="swk"></div></div>
+    </div>
+    <div class="ig"><label class="lbl">YouTube Video URL</label><input class="inp" id="st-setup-url" placeholder="https://www.youtube.com/watch?v=…"/></div>
+    <button class="btn btr bts" onclick="saveSetupVideo()">💾 Save Setup Video</button>
+  </div>
+
+  <!-- Live Stream -->
+  <div class="card">
+    <div class="ht">📺 Live Stream Control</div>
+    <div class="tog">
+      <div style="font-size:20px">📺</div>
+      <div style="flex:1"><div class="togn">Go Live</div><div class="togs">Turns ON/OFF live stream for all users</div></div>
+      <div class="sw" id="liveStreamSW" onclick="togSW('liveStreamSW','liveStreamOn')"><div class="swk"></div></div>
+    </div>
+    <div class="ig"><label class="lbl">YouTube Live URL</label><input class="inp" id="st-ls-url" placeholder="https://youtube.com/watch?v=LIVEID"/></div>
+    <div class="ig"><label class="lbl">Stream Title</label><input class="inp" id="st-ls-title" placeholder="Solo Blitz LIVE 🔴"/></div>
+    <div class="ig"><label class="lbl">Stream Description</label><input class="inp" id="st-ls-desc" placeholder="Watch live now!"/></div>
+    <button class="btn btr bts" onclick="saveLiveStream()">🔴 Save Stream Settings</button>
+  </div>
+
+  <!-- Force Update -->
+  <div class="card">
+    <div class="ht">🚀 Force Update</div>
+    <div class="tog">
+      <div style="font-size:20px">🚀</div>
+      <div style="flex:1"><div class="togn">Force Update Screen</div><div class="togs">Blocks the app with an update screen until the user downloads the new APK</div></div>
+      <div class="sw" id="updNowSW" onclick="togSW('updNowSW','updateNow')"><div class="swk"></div></div>
+    </div>
+    <div class="ig"><label class="lbl">New APK / Download Link</label><input class="inp" id="upd-link" placeholder="https://…/RAJ_ESPORTS.apk"/></div>
+    <div class="ig"><label class="lbl">Version Label</label><input class="inp" id="upd-ver" placeholder="v2.1.0"/></div>
+    <div class="ig"><label class="lbl">Update Message</label><textarea class="inp" id="upd-msg" rows="3" placeholder="A new version is available with exciting features!"></textarea></div>
+    <div class="warn">⚠️ This overrides everything else — while ON, every user (including VIP) is blocked until they update.</div>
+    <button class="btn btr bts" onclick="saveForceUpdate()">💾 Save Force Update</button>
+  </div>
+
+  <!-- Maintenance -->
+  <div class="card">
+    <div class="ht">🔧 Maintenance Mode</div>
+    <div class="tog">
+      <div style="font-size:20px">🔧</div>
+      <div style="flex:1"><div class="togn">Maintenance Mode</div><div class="togs">Normal users see maintenance page. VIP users bypass automatically.</div></div>
+      <div class="sw" id="maintSW" onclick="togSW('maintSW','maintenance')"><div class="swk"></div></div>
+    </div>
+    <div class="ig"><label class="lbl">Page Type</label>
+      <select class="inp" id="maint-type">
+        <option value="maintenance">🔧 Maintenance — General upgrade</option>
+        <option value="server">⚡ Server Overloaded</option>
+        <option value="link">🔗 Room Links Being Updated</option>
+        <option value="result">📊 Tournament Result Updating</option>
+        <option value="soon">🚀 Coming Soon</option>
+      </select>
+    </div>
+    <div class="ig"><label class="lbl">Custom Message (optional)</label><input class="inp" id="maint-msg" placeholder="We'll be back soon…"/></div>
+    <div class="info">💡 VIP users always bypass maintenance. Normal users see this page until you turn it OFF.</div>
+    <button class="btn btr bts" onclick="saveMaint()">💾 Save Maintenance Settings</button>
+    <div class="warn" style="margin-top:10px">⚠️ VIP users bypass — normal users are blocked until you turn this OFF.</div>
+  </div>
+
+  <!-- Ad Rewards -->
+  <div class="card">
+    <div class="ht">📺 Ad Rewards</div>
+    <div class="tog">
+      <div style="font-size:20px">📺</div>
+      <div style="flex:1"><div class="togn">Unlock Ad Rewards</div><div class="togs">When ON — users can watch ads and earn coins</div></div>
+      <div class="sw" id="adRewardSW" onclick="togSW('adRewardSW','adRewardsOn')"><div class="swk"></div></div>
+    </div>
+    <div class="info">💡 Only activate after Google AdSense is linked and approved.</div>
+    <button class="btn btr bts" onclick="saveAdSettings()">💾 Save Ad Settings</button>
+  </div>
+</div>
+
+</div><!-- end #main -->
+
+<!-- MODALS -->
+<div class="mo" id="mo-usr"><div class="mobx"><div class="mohd"><div class="mot">👤 User Details</div><button class="mox" onclick="clsMo('mo-usr')">✕</button></div><div id="usrdetail"></div></div></div>
+<div class="mo" id="mo-room"><div class="mobx"><div class="mohd"><div class="mot">🔑 Set Room</div><button class="mox" onclick="clsMo('mo-room')">✕</button></div><div id="roomform"></div></div></div>
+<div class="mo" id="mo-tkt"><div class="mobx"><div class="mohd"><div class="mot">💬 Reply to Ticket</div><button class="mox" onclick="clsMo('mo-tkt')">✕</button></div><div id="tktform"></div></div></div>
+<div class="mo" id="mo-wallet"><div class="mobx"><div class="mohd"><div class="mot">💰 Adjust Wallet</div><button class="mox" onclick="clsMo('mo-wallet')">✕</button></div><div id="walletform"></div></div></div>
+
+<div id="toast"></div>
+
+<script type="module">
+import{initializeApp}from"https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+import{getFirestore,doc,setDoc,getDoc,addDoc,collection,query,where,orderBy,onSnapshot,updateDoc,increment,serverTimestamp,getDocs,deleteDoc,limit,writeBatch}from"https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+
+const FC={apiKey:"AIzaSyAA6GEHtk0P9bfV2g0H1z2_gP16GqJi774",authDomain:"raj-esports-tournament.firebaseapp.com",databaseURL:"https://raj-esports-tournament-default-rtdb.firebaseio.com",projectId:"raj-esports-tournament",storageBucket:"raj-esports-tournament.firebasestorage.app",messagingSenderId:"487197337744",appId:"1:487197337744:web:8aacff66fd99814da75015"};
+const app=initializeApp(FC),db=getFirestore(app);
+let CU=null,pcMode=true,allTours=[],allUsers=[],editTid=null,chatUnsub=null,curResPlayers=[],swStates={},wcRows=0;
+
+function toast(m,t='i'){const el=document.getElementById('toast');el.textContent=m;el.className='show '+t;setTimeout(()=>el.className='',3200);}
+function fdt(ts){if(!ts)return'-';try{const d=ts.toDate?ts.toDate():new Date(ts);return d.toLocaleString('en-IN',{timeZone:'Asia/Kolkata',day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit',hour12:true});}catch(e){return'-';}}
+
+// NAV GROUPS
+const NAVGROUPS=[
+  {lbl:'Main',items:[{id:'dash',ico:'📊',n:'Dashboard'},{id:'tour',ico:'🏆',n:'Tournaments'},{id:'match',ico:'🎮',n:'Match Control'},{id:'joined',ico:'🎯',n:'Joined Players'},{id:'spectators',ico:'👁️',n:'Spectators'},{id:'results',ico:'📊',n:'Publish Results'}]},
+  {lbl:'Finance',items:[{id:'pay',ico:'💳',n:'Payments',b:'pay'},{id:'wd',ico:'💸',n:'Withdrawals',b:'wd'}]},
+  {lbl:'Users',items:[{id:'users',ico:'👥',n:'User Management'},{id:'vip',ico:'⭐',n:'VIP Requests',b:'vip'},{id:'tickets',ico:'🎫',n:'Support Tickets',b:'tkt'},{id:'reports',ico:'🚨',n:'Hacker Reports',b:'rpt'},{id:'chat',ico:'💬',n:'Live Chat'},{id:'feedback',ico:'💬',n:'User Feedback'}]},
+  {lbl:'Content',items:[{id:'banners',ico:'🖼️',n:'Banners'},{id:'notif',ico:'📢',n:'Notifications'},{id:'redeem',ico:'🎁',n:'Redeem Codes'},{id:'lb',ico:'🏆',n:'Leaderboard'},{id:'download-mgr',ico:'📥',n:'Download Link'}]},
+  {lbl:'Print',items:[{id:'roster',ico:'📋',n:'Roster Print A4'},{id:'wincard',ico:'🏅',n:'Winner Card'}]},
+  {lbl:'Config',items:[{id:'settings',ico:'⚙️',n:'App Settings'}]}
+];
+
+function buildNav(el){let h='';NAVGROUPS.forEach(g=>{h+=`<div class="sdlbl">${g.lbl}</div>`;g.items.forEach(it=>{h+=`<div class="sdi" id="si-${it.id}" onclick="goP('${it.id}')"><span class="sdico">${it.ico}</span>${it.n}${it.b?`<span class="sdbdg" id="b-${it.b}" style="display:none">0</span>`:''}</div>`;});});el.innerHTML=h;}
+function initNav(){buildNav(document.getElementById('sdnav'));buildNav(document.getElementById('mobnav'));}
+
+window.goP=id=>{
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('on'));
+  const el=document.getElementById('pg-'+id);if(el)el.classList.add('on');
+  document.querySelectorAll('.sdi').forEach(x=>x.classList.remove('act'));
+  document.querySelectorAll('#si-'+id).forEach(x=>x.classList.add('act'));
+  document.querySelectorAll('.mbn').forEach(x=>x.classList.remove('act'));
+  const mb=document.getElementById('mbn-'+id);if(mb)mb.classList.add('act');
+  closeDrawer();window.scrollTo(0,0);
+  const loaders={pay:loadPay,wd:loadWD,users:loadUsers,tour:loadTours,match:loadMatch,tickets:loadTkts,reports:loadRpts,vip:loadVIP,chat:loadChat,redeem:loadRedeem,lb:loadLB,banners:loadBanners,settings:loadAdminSettings,notif:loadNotifs,roster:loadRosterTours,joined:loadJoinedTours,results:loadResTours,spectators:loadSpectTours,feedback:loadFeedback,'download-mgr':loadDownloadMgr};
+  if(loaders[id])loaders[id]();
+};
+window.togMode=()=>{pcMode=!pcMode;document.body.classList.toggle('pc',pcMode);document.body.classList.toggle('ph',!pcMode);document.querySelectorAll('.sdmode').forEach(el=>el.textContent=pcMode?'📱 Phone Mode':'🖥️ PC Mode');};
+window.openDrawer=()=>document.getElementById('drawer').classList.add('show');
+window.closeDrawer=()=>document.getElementById('drawer').classList.remove('show');
+window.opMo=id=>document.getElementById(id)?.classList.add('show');
+window.clsMo=id=>document.getElementById(id)?.classList.remove('show');
+
+// TOGGLE SWITCHES
+window.togSW=async(swId,field)=>{
+  const sw=document.getElementById(swId);if(!sw)return;
+  const newVal=!sw.classList.contains('on');
+  sw.classList.toggle('on',newVal);
+  swStates[field]=newVal;
+  try{await setDoc(doc(db,'settings','app'),{[field]:newVal},{merge:true});toast(newVal ? field + ' enabled' : field + ' disabled', 's');}catch(e){toast(e.message,'e');}
+};
+
+// INIT — login removed, panel loads straight in
+function boot(){
+  const ld=document.getElementById('adld');
+  ld.classList.add('out');
+  setTimeout(()=>ld.style.display='none',500);
+  initNav();
+  loadDash();
+  document.querySelectorAll('#si-dash').forEach(x=>x.classList.add('act'));
+  setTimeout(()=>toast('👋 Welcome, Admin!','s'),400);
+}
+boot();
+
+// DASHBOARD
+async function loadDash(){
+  try{
+    const[t,u,pp,pw,tk,vr,rp,fb]=await Promise.all([
+      getDocs(collection(db,'tournaments')),
+      getDocs(collection(db,'users')),
+      getDocs(query(collection(db,'payment_requests'),where('status','==','pending'))),
+      getDocs(query(collection(db,'withdraw_requests'),where('status','==','pending'))),
+      getDocs(query(collection(db,'tickets'),where('status','==','open'))),
+      getDocs(query(collection(db,'vip_requests'),where('status','==','pending'))),
+      getDocs(query(collection(db,'reports'),where('status','==','pending'))),
+      getDocs(collection(db,'feedback'))
+    ]);
+    document.getElementById('ds-t').textContent=t.size;
+    document.getElementById('ds-u').textContent=u.size;
+    document.getElementById('ds-pp').textContent=pp.size;
+    document.getElementById('ds-pw').textContent=pw.size;
+    document.getElementById('ds-tk').textContent=tk.size;
+    document.getElementById('ds-vr').textContent=vr.size;
+    document.getElementById('ds-rp').textContent=rp.size;
+    document.getElementById('ds-fb').textContent=fb.size;
+    [['b-pay',pp.size],['b-wd',pw.size],['b-tkt',tk.size],['b-vip',vr.size],['b-rpt',rp.size]].forEach(([id,c])=>{
+      document.querySelectorAll('#'+id).forEach(el=>{el.textContent=c;el.style.display=c>0?'inline-flex':'none';});
+    });
+    const s=await getDoc(doc(db,'settings','app'));
+    if(s.exists()){const d=s.data();document.getElementById('ds-info').innerHTML=`<div class="ht">⚙️ Quick Info</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:9px;font-size:13px"><div>💳 <strong>UPI:</strong> ${d.upiId||'Not set'}</div><div>🔧 <strong>Maintenance:</strong> ${d.maintenance?'🔴 ON':'🟢 OFF'}</div><div>📺 <strong>Live Stream:</strong> ${d.liveStreamOn?'🔴 LIVE':'⚫ OFF'}</div><div>🎵 <strong>Song:</strong> ${d.songTitle||'Not set'}</div><div>💰 <strong>Withdraw Range:</strong> ₹10 – ₹10,000</div><div>⭐ <strong>VIP Phone:</strong> 8170081466</div></div>`;}
+  }catch(e){toast('Dashboard error','e');}
+}
+
+// TOURNAMENTS
+async function loadTours(){
+  const s=await getDocs(collection(db,'tournaments'));allTours=[];s.forEach(d=>allTours.push({id:d.id,...d.data()}));renderTours(allTours);
+  ['roster-tour','jp-tour','res-tour','sp-tour'].forEach(sid=>{const el=document.getElementById(sid);if(!el)return;el.innerHTML='<option value="">-- Select --</option>';allTours.forEach(t=>el.innerHTML+=`<option value="${t.id}">${t.name}</option>`);});
+}
+function renderTours(tours){
+  const c=document.getElementById('tourlist');if(!tours.length){c.innerHTML='<div class="emp">No tournaments yet</div>';return;}
+  c.innerHTML=`<div class="tscroll"><table><thead><tr><th>Name</th><th>Mode</th><th>Time</th><th>Fee</th><th>Prize</th><th>Slots</th><th>Status</th><th>Actions</th></tr></thead><tbody>${tours.map(t=>`<tr>
+<td><strong>${t.name}</strong>${t.vipOnly?'<span style="background:#d4a012;color:#000;font-size:9px;padding:1px 5px;border-radius:4px;margin-left:4px;font-weight:800">VIP</span>':''}</td>
+<td>${t.mode||'-'} ${t.matchType||''}</td>
+<td style="font-size:11px;white-space:nowrap">${t.matchTime||'-'}</td>
+<td>₹${t.entryFee||0}</td><td>₹${t.prizePool||0}</td>
+<td>${t.availableSlots??'?'}/${t.totalSlots||0}</td>
+<td><span class="bdg ${t.status==='upcoming'?'bpend':t.status==='ongoing'?'bappv':'brejt'}">${t.status||'upcoming'}</span></td>
+<td><div class="arow"><button class="ab ablu" onclick="editTour('${t.id}')">✏️ Edit</button><button class="ab agrn" onclick="setStatus('${t.id}','ongoing')">▶ Live</button><button class="ab agold" onclick="setStatus('${t.id}','upcoming')">⏸ Up</button><button class="ab apur" onclick="setStatus('${t.id}','results')">📊 Done</button><button class="ab ared" onclick="delTour('${t.id}')">🗑️</button></div></td>
+</tr>`).join('')}</tbody></table></div>`;
+}
+window.filterTours=()=>{const q=document.getElementById('tsrch').value.toLowerCase();renderTours(allTours.filter(t=>(t.name||'').toLowerCase().includes(q)));};
+window.saveTour=async()=>{
+  const nm=document.getElementById('tf-nm').value.trim();if(!nm){toast('Tournament name required','e');return;}
+  const obj={name:nm,mode:document.getElementById('tf-mode').value,matchType:document.getElementById('tf-mtype').value,map:document.getElementById('tf-map').value,matchTime:document.getElementById('tf-time').value,totalSlots:parseInt(document.getElementById('tf-slots').value)||48,entryFee:parseFloat(document.getElementById('tf-fee').value)||0,prizePool:parseFloat(document.getElementById('tf-prize').value)||0,perKill:parseFloat(document.getElementById('tf-kill').value)||0,vipOnly:document.getElementById('tf-vip').value==='true',bannerUrl:document.getElementById('tf-banner').value.trim(),description:document.getElementById('tf-desc').value.trim(),updatedAt:serverTimestamp()};
+  try{
+    if(editTid){await updateDoc(doc(db,'tournaments',editTid),obj);toast('Updated!','s');}
+    else{obj.status='upcoming';obj.availableSlots=obj.totalSlots;obj.createdAt=serverTimestamp();await addDoc(collection(db,'tournaments'),obj);toast('Tournament created! 🏆','s');}
+    clearTF();loadTours();
+  }catch(e){toast(e.message,'e');}
+};
+window.clearTF=()=>{['tf-nm','tf-time','tf-fee','tf-prize','tf-kill','tf-banner','tf-desc'].forEach(id=>document.getElementById(id).value='');document.getElementById('tf-slots').value=48;editTid=null;document.getElementById('tformtit').textContent='Create Tournament';document.getElementById('tf-btn').textContent='Create Tournament';};
+window.editTour=async id=>{const s=await getDoc(doc(db,'tournaments',id));if(!s.exists())return;const t=s.data();editTid=id;document.getElementById('tf-nm').value=t.name||'';document.getElementById('tf-mode').value=t.mode||'Solo';document.getElementById('tf-mtype').value=t.matchType||'BR';document.getElementById('tf-map').value=t.map||'Bermuda';document.getElementById('tf-time').value=t.matchTime||'';document.getElementById('tf-slots').value=t.totalSlots||48;document.getElementById('tf-fee').value=t.entryFee||0;document.getElementById('tf-prize').value=t.prizePool||0;document.getElementById('tf-kill').value=t.perKill||0;document.getElementById('tf-vip').value=t.vipOnly?'true':'false';document.getElementById('tf-banner').value=t.bannerUrl||'';document.getElementById('tf-desc').value=t.description||'';document.getElementById('tformtit').textContent='Edit Tournament';document.getElementById('tf-btn').textContent='Update Tournament';goP('tour');window.scrollTo(0,0);};
+window.setStatus=async(id,st)=>{await updateDoc(doc(db,'tournaments',id),{status:st});toast('Status → '+st,'s');loadTours();};
+window.delTour=async id=>{if(!confirm('Delete this tournament?'))return;await deleteDoc(doc(db,'tournaments',id));loadTours();toast('Deleted','s');};
+
+// MATCH CONTROL
+async function loadMatch(){
+  const s=await getDocs(query(collection(db,'tournaments'),where('status','==','ongoing')));
+  const c=document.getElementById('matchlist');if(s.empty){c.innerHTML='<div class="emp">No ongoing matches</div>';return;}
+  c.innerHTML=`<div class="tscroll"><table><thead><tr><th>Tournament</th><th>Room ID</th><th>Password</th><th>Actions</th></tr></thead><tbody>${s.docs.map(d=>{const t=d.data();return`<tr><td><strong>${t.name}</strong><br/><span style="font-size:11px;color:var(--t2)">${t.matchTime||'-'}</span></td><td><span style="font-family:'Rajdhani',sans-serif;font-size:16px;color:#d4a012;font-weight:700">${t.roomId||'Not set'}</span></td><td><span style="font-family:'Rajdhani',sans-serif;font-size:16px;color:#ff7b7b;font-weight:700">${t.roomPassword||'Not set'}</span></td><td><button class="ab agrn" onclick="openRoomForm('${d.id}','${t.name}','${t.roomId||''}','${t.roomPassword||''}')">🔑 Set Room</button></td></tr>`;}).join('')}</tbody></table></div>`;
+}
+window.openRoomForm=(tid,tnm,rid,rpw)=>{document.getElementById('roomform').innerHTML=`<div class="warn">Players see this immediately after saving.</div><div class="ig"><label class="lbl">Tournament: <strong>${tnm}</strong></label></div><div class="ig"><label class="lbl">Room ID *</label><input class="inp" id="rm-id" value="${rid}" placeholder="Room ID"/></div><div class="ig"><label class="lbl">Room Password *</label><input class="inp" id="rm-pw" value="${rpw}" placeholder="Password"/></div><button class="btn btr bts" onclick="saveRoom('${tid}')">🔑 Save & Notify</button>`;opMo('mo-room');};
+window.saveRoom=async tid=>{const rid=document.getElementById('rm-id').value.trim(),rpw=document.getElementById('rm-pw').value.trim();if(!rid||!rpw){toast('Both required','e');return;}await updateDoc(doc(db,'tournaments',tid),{roomId:rid,roomPassword:rpw,roomUpdatedAt:serverTimestamp()});await addDoc(collection(db,'notifications'),{title:'🔑 Room Details Published!',message:`Room ID: ${rid} | Password: ${rpw} — Check Ongoing tab!`,createdAt:serverTimestamp(),type:'room'});toast('Room saved & users notified! ✅','s');clsMo('mo-room');loadMatch();};
+
+// JOINED PLAYERS
+async function loadJoinedTours(){const s=await getDocs(collection(db,'tournaments'));const el=document.getElementById('jp-tour');el.innerHTML='<option value="">-- Select --</option>';s.forEach(d=>el.innerHTML+=`<option value="${d.id}">${d.data().name}</option>`);}
+window.loadJP=async()=>{
+  const tid=document.getElementById('jp-tour').value;const tb=document.getElementById('jptbody');
+  if(!tid){tb.innerHTML='<tr><td colspan="6" class="emp">Select tournament</td></tr>';return;}
+  tb.innerHTML='<tr><td colspan="6" style="text-align:center;padding:20px">Loading…</td></tr>';
+  const s=await getDocs(query(collection(db,'joined'),where('tournamentId','==',tid)));
+  if(s.empty){tb.innerHTML='<tr><td colspan="6" class="emp">No players joined</td></tr>';return;}
+  let i=1;tb.innerHTML='';
+  s.forEach(d=>{const p=d.data();const tr=document.createElement('tr');tr.innerHTML=`<td>${i}</td><td><span class="slotbig">Slot #${p.slotNumber||'-'}</span></td><td><strong>${p.playerName||'-'}</strong></td><td style="font-size:11px">${p.ffUID||'-'}</td><td>${p.phone||'-'}</td><td style="font-size:11px">${fdt(p.joinedAt)}</td>`;tb.appendChild(tr);i++;});
+};
+window.dlJoinedPDF=()=>{const rows=document.querySelectorAll('#jptbody tr');if(!rows.length||rows[0].cells.length<3){toast('No data to download','e');return;}const tnm=document.getElementById('jp-tour').options[document.getElementById('jp-tour').selectedIndex]?.text||'Tournament';const w=window.open('','_blank');w.document.write(`<html><head><title>${tnm} Roster</title><style>body{font-family:Arial;padding:24px}h1{color:#e8001e;border-bottom:3px solid #e8001e;padding-bottom:8px;font-size:20px}p{font-size:12px;color:#666;margin:4px 0 16px}table{width:100%;border-collapse:collapse;font-size:13px}th{background:#e8001e;color:#fff;padding:9px 12px;text-align:left}td{padding:8px 12px;border-bottom:1px solid #eee}.slot{background:#7c3aed;color:#fff;padding:2px 9px;border-radius:5px;font-weight:700;font-size:12px}@media print{h1,p,table{break-inside:avoid}}</style></head><body><h1>🏆 ${tnm}</h1><p>Generated: ${new Date().toLocaleString('en-IN',{timeZone:'Asia/Kolkata'})} | Total Players: ${rows.length}</p><table><thead><tr><th>#</th><th>Slot</th><th>Player Name</th><th>FF UID</th><th>Phone</th><th>Joined At</th></tr></thead><tbody>${Array.from(rows).map(r=>`<tr><td>${r.cells[0]?.textContent||'-'}</td><td><span class="slot">Slot #${r.cells[1]?.textContent?.replace('Slot #','')||'-'}</span></td><td>${r.cells[2]?.textContent||'-'}</td><td>${r.cells[3]?.textContent||'-'}</td><td>${r.cells[4]?.textContent||'-'}</td><td>${r.cells[5]?.textContent||'-'}</td></tr>`).join('')}</tbody></table></body></html>`);w.document.close();setTimeout(()=>w.print(),400);};
+
+// SPECTATORS
+async function loadSpectTours(){const s=await getDocs(collection(db,'tournaments'));const el=document.getElementById('sp-tour');el.innerHTML='<option value="">-- Select --</option>';s.forEach(d=>el.innerHTML+=`<option value="${d.id}">${d.data().name}</option>`);}
+window.loadSpectators=async()=>{const tid=document.getElementById('sp-tour').value;const tb=document.getElementById('spectbody');if(!tid){tb.innerHTML='<tr><td colspan="5" class="emp">Select tournament</td></tr>';return;}const s=await getDocs(query(collection(db,'spectators'),where('tournamentId','==',tid)));if(s.empty){tb.innerHTML='<tr><td colspan="5" class="emp">No spectators</td></tr>';return;}let i=1;tb.innerHTML='';s.forEach(d=>{const p=d.data();const tr=document.createElement('tr');tr.innerHTML=`<td>${i}</td><td><strong>${p.gameName||'-'}</strong></td><td style="font-size:11px">${p.ffUID||'-'}</td><td>${p.phone||'-'}</td><td style="font-size:11px">${fdt(p.joinedAt)}</td>`;tb.appendChild(tr);i++;});};
+
+// PUBLISH RESULTS
+async function loadResTours(){const s=await getDocs(collection(db,'tournaments'));const el=document.getElementById('res-tour');el.innerHTML='<option value="">-- Select --</option>';s.forEach(d=>el.innerHTML+=`<option value="${d.id}">${d.data().name}</option>`);}
+window.loadResP=async()=>{
+  const tid=document.getElementById('res-tour').value;const c=document.getElementById('resplist');document.getElementById('resbtn').style.display='none';
+  if(!tid){c.innerHTML='';return;}
+  const s=await getDocs(query(collection(db,'joined'),where('tournamentId','==',tid)));
+  if(s.empty){c.innerHTML='<div class="emp">No players joined</div>';return;}
+  curResPlayers=[];s.forEach(d=>curResPlayers.push({jid:d.id,...d.data()}));
+  c.innerHTML=`<div class="tscroll"><table><thead><tr><th>Slot</th><th>Player</th><th>Rank</th><th>Kills</th><th>Prize (₹)</th></tr></thead><tbody>${curResPlayers.map((p,i)=>`<tr><td><span class="slotbig">Slot #${p.slotNumber||i+1}</span></td><td>${p.playerName||'-'}</td><td><input class="inp" type="number" id="r-rank-${i}" value="${p.rank||''}" style="width:70px;padding:5px"/></td><td><input class="inp" type="number" id="r-kills-${i}" value="${p.kills||0}" style="width:70px;padding:5px"/></td><td><input class="inp" type="number" id="r-prize-${i}" value="${p.prize||0}" style="width:80px;padding:5px"/></td></tr>`).join('')}</tbody></table></div>`;
+  document.getElementById('resbtn').style.display='block';
+};
+window.publishRes=async()=>{
+  const tid=document.getElementById('res-tour').value;if(!tid)return;
+  try{
+    for(let i=0;i<curResPlayers.length;i++){const p=curResPlayers[i];const rank=parseInt(document.getElementById('r-rank-'+i)?.value)||0;const kills=parseInt(document.getElementById('r-kills-'+i)?.value)||0;const prize=parseFloat(document.getElementById('r-prize-'+i)?.value)||0;
+      await updateDoc(doc(db,'joined',p.jid),{rank,kills,prize});
+      if(prize>0&&p.userId){await updateDoc(doc(db,'users',p.userId),{balance:increment(prize),totalKills:increment(kills),totalEarnings:increment(prize),xp:increment(50)});await addDoc(collection(db,'transactions'),{userId:p.userId,type:'credit',amount:prize,description:'Tournament Prize — Rank #'+rank,createdAt:serverTimestamp()});}
+    }
+    await updateDoc(doc(db,'tournaments',tid),{status:'results'});
+    await addDoc(collection(db,'notifications'),{title:'📊 Results Published!',message:'Match results are live! Prizes credited to your wallets. Check Results tab.',createdAt:serverTimestamp(),type:'result'});
+    toast('Results published & prizes credited! 🎉','s');
+  }catch(e){toast(e.message,'e');}
+};
+
+// USERS
+async function loadUsers(){const s=await getDocs(collection(db,'users'));allUsers=[];s.forEach(d=>allUsers.push({id:d.id,...d.data()}));renderUsers(allUsers);}
+function renderUsers(users){
+  const tb=document.getElementById('usrtbody');if(!users.length){tb.innerHTML='<tr><td colspan="7" class="emp">No users found</td></tr>';return;}
+  tb.innerHTML='';users.forEach(u=>{const tr=document.createElement('tr');tr.innerHTML=`<td><strong>${u.name||'-'}</strong><br/><span style="font-size:11px;color:var(--t2)">${u.email||'-'}</span>${u.isVIP?'<br/><span style="background:#d4a012;color:#000;font-size:9px;font-weight:800;padding:1px 6px;border-radius:5px">⭐ VIP</span>':''}</td><td>${u.phone||'-'}</td><td style="font-size:11px">${u.ffUID||'-'}</td><td><strong>₹${(u.balance||0).toFixed(2)}</strong></td><td>${u.xp||0} XP</td><td><span class="bdg ${u.banned?'bopen':'bappv'}">${u.banned?'Banned':'Active'}</span></td><td><div class="arow"><button class="ab ablu" onclick="viewUser('${u.id}')">👤</button><button class="ab agold" onclick="adjustWallet('${u.id}','${(u.name||'').replace(/'/g,'')}',${u.balance||0})">💰</button>${u.banned?`<button class="ab agrn" onclick="banUser('${u.id}',false)">✅ Unban</button>`:`<button class="ab ared" onclick="banUser('${u.id}',true)">🚫 Ban</button>`}${u.isVIP?'':`<button class="ab agold" onclick="makeVIP('${u.id}')">⭐ VIP</button>`}</div></td>`;tb.appendChild(tr);});
+}
+window.filterUsers=()=>{const q=(document.getElementById('usrq')?.value||'').toLowerCase();const f=document.getElementById('usrf')?.value||'all';renderUsers(allUsers.filter(u=>{const m=(u.name||'').toLowerCase().includes(q)||(u.email||'').toLowerCase().includes(q)||(u.phone||'').includes(q)||(u.ffUID||'').includes(q);const fm=f==='all'||(f==='vip'&&u.isVIP)||(f==='banned'&&u.banned);return m&&fm;}));};
+window.viewUser=id=>{const u=allUsers.find(x=>x.id===id);if(!u)return;document.getElementById('usrdetail').innerHTML=`<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;font-size:13px"><div><b>Name:</b> ${u.name||'-'}</div><div><b>Email:</b> ${u.email||'-'}</div><div><b>Phone:</b> ${u.phone||'-'}</div><div><b>FF UID:</b> ${u.ffUID||'-'}</div><div><b>Balance:</b> ₹${(u.balance||0).toFixed(2)}</div><div><b>XP:</b> ${u.xp||0}</div><div><b>VIP:</b> ${u.isVIP?'✅ Yes':'❌ No'}</div><div><b>Matches:</b> ${u.totalMatches||0}</div><div><b>Kills:</b> ${u.totalKills||0}</div><div><b>Earnings:</b> ₹${u.totalEarnings||0}</div><div><b>Referral:</b> ${u.referralCode||'-'}</div><div><b>Status:</b> ${u.banned?'🔴 Banned':'🟢 Active'}</div></div>`;opMo('mo-usr');};
+window.banUser=async(id,ban)=>{await updateDoc(doc(db,'users',id),{banned:ban});toast(ban?'User banned 🚫':'User unbanned ✅','s');loadUsers();};
+window.makeVIP=async id=>{await updateDoc(doc(db,'users',id),{isVIP:true,balance:increment(50)});await addDoc(collection(db,'transactions'),{userId:id,type:'credit',amount:50,description:'VIP Activation Bonus',createdAt:serverTimestamp()});toast('VIP granted + ₹50 credited! ⭐','s');loadUsers();};
+window.adjustWallet=(id,nm,bal)=>{document.getElementById('walletform').innerHTML=`<div style="font-size:13px;margin-bottom:12px">User: <strong>${nm}</strong> | Balance: <strong>₹${parseFloat(bal).toFixed(2)}</strong></div><div class="ig"><label class="lbl">Action</label><select class="inp" id="wact"><option value="add">Add Money</option><option value="deduct">Deduct Money</option><option value="set">Set Balance</option></select></div><div class="ig"><label class="lbl">Amount (₹)</label><input class="inp" type="number" id="wamt" placeholder="Amount" min="0"/></div><div class="ig"><label class="lbl">Note</label><input class="inp" id="wnote" placeholder="Reason"/></div><button class="btn btr bts" onclick="doWalletAdj('${id}')">Apply</button>`;opMo('mo-wallet');};
+window.doWalletAdj=async id=>{const act=document.getElementById('wact').value;const amt=parseFloat(document.getElementById('wamt').value)||0;const note=document.getElementById('wnote').value;if(!amt){toast('Enter amount','e');return;}try{if(act==='add'){await updateDoc(doc(db,'users',id),{balance:increment(amt)});await addDoc(collection(db,'transactions'),{userId:id,type:'credit',amount:amt,description:note||'Admin Credit',createdAt:serverTimestamp()});}else if(act==='deduct'){await updateDoc(doc(db,'users',id),{balance:increment(-amt)});await addDoc(collection(db,'transactions'),{userId:id,type:'debit',amount:amt,description:note||'Admin Deduct',createdAt:serverTimestamp()});}else{await updateDoc(doc(db,'users',id),{balance:amt});}toast('Wallet adjusted! ✅','s');clsMo('mo-wallet');loadUsers();}catch(e){toast(e.message,'e');}};
+
+// PAYMENTS
+async function loadPay(){const s=await getDocs(query(collection(db,'payment_requests'),orderBy('createdAt','desc')));const tb=document.getElementById('paybody');if(s.empty){tb.innerHTML='<tr><td colspan="6" class="emp">No requests yet</td></tr>';return;}tb.innerHTML='';s.forEach(d=>{const p=d.data();const tr=document.createElement('tr');tr.innerHTML=`<td><strong>${p.userEmail||p.userName||'-'}</strong></td><td><strong>₹${p.amount||0}</strong></td><td style="font-family:'Rajdhani',sans-serif;font-size:14px;font-weight:700;color:#1a6eff">${p.utrRef||'-'}</td><td style="font-size:11px">${fdt(p.createdAt)}</td><td><span class="bdg ${p.status==='pending'?'bpend':p.status==='approved'?'bappv':'brejt'}">${p.status||'-'}</span></td><td><div class="arow">${p.status==='pending'?`<button class="ab agrn" onclick="approvePay('${d.id}','${p.userId}',${p.amount||0})">✅ Approve</button><button class="ab ared" onclick="rejectPay('${d.id}')">❌ Reject</button>`:'-'}</div></td>`;tb.appendChild(tr);});}
+window.approvePay=async(id,uid,amt)=>{await updateDoc(doc(db,'payment_requests',id),{status:'approved',approvedAt:serverTimestamp()});await updateDoc(doc(db,'users',uid),{balance:increment(amt)});await addDoc(collection(db,'transactions'),{userId:uid,type:'credit',amount:amt,description:'Wallet Top-Up Approved',createdAt:serverTimestamp()});await addDoc(collection(db,'notifications'),{title:'💰 Payment Approved!',message:`₹${amt} credited to your wallet!`,createdAt:serverTimestamp(),type:'general'});toast('Payment approved & credited! ✅','s');loadPay();loadDash();};
+window.rejectPay=async id=>{await updateDoc(doc(db,'payment_requests',id),{status:'rejected',rejectedAt:serverTimestamp()});toast('Rejected','e');loadPay();};
+
+// WITHDRAWALS
+async function loadWD(){const s=await getDocs(query(collection(db,'withdraw_requests'),orderBy('createdAt','desc')));const tb=document.getElementById('wdbody');if(s.empty){tb.innerHTML='<tr><td colspan="7" class="emp">No requests yet</td></tr>';return;}tb.innerHTML='';s.forEach(d=>{const w=d.data();const tr=document.createElement('tr');tr.innerHTML=`<td><strong>${w.name||'-'}</strong></td><td>${w.upiId||'-'}</td><td><strong>₹${w.amount||0}</strong></td><td>${w.phone||'-'}</td><td style="font-size:11px">${fdt(w.createdAt)}</td><td><span class="bdg ${w.status==='pending'?'bpend':w.status==='approved'?'bappv':'brejt'}">${w.status||'-'}</span></td><td><div class="arow">${w.status==='pending'?`<button class="ab agrn" onclick="approveWD('${d.id}')">✅ Process</button><button class="ab ared" onclick="rejectWD('${d.id}','${w.userId}',${w.amount||0})">❌ Reject</button>`:'-'}</div></td>`;tb.appendChild(tr);});}
+window.approveWD=async id=>{await updateDoc(doc(db,'withdraw_requests',id),{status:'approved',approvedAt:serverTimestamp()});toast('Withdrawal approved! ✅','s');loadWD();};
+window.rejectWD=async(id,uid,amt)=>{const batch=writeBatch(db);batch.update(doc(db,'withdraw_requests',id),{status:'rejected',rejectedAt:serverTimestamp()});if(uid)batch.update(doc(db,'users',uid),{balance:increment(amt)});await batch.commit();toast('Rejected — balance restored','s');loadWD();};
+
+// BANNERS
+async function loadBanners(){try{const s=await getDoc(doc(db,'settings','banners'));if(s.exists()){const d=s.data();['b1','b2','b3','b4'].forEach((id,i)=>{const el=document.getElementById(id);if(el)el.value=d[`banner${i+1}`]?.imageUrl||'';});updBPrev();}}catch(e){}}
+window.updBPrev=()=>{const c=document.getElementById('bprev');if(!c)return;c.innerHTML=['b1','b2','b3','b4'].map((id,i)=>{const v=document.getElementById(id)?.value;return`<div style="border:1.5px solid var(--br);border-radius:10px;overflow:hidden;height:90px;background:var(--bg2);display:flex;align-items:center;justify-content:center;font-size:12px;color:var(--t2)">${v?`<img src="${v}" style="width:100%;height:100%;object-fit:cover" onerror="this.parentElement.innerHTML='Image not found'"/>`:`Banner ${i+1} — Not set`}</div>`;}).join('');};
+window.saveBanners=async()=>{const d={};['b1','b2','b3','b4'].forEach((id,i)=>{const v=document.getElementById(id)?.value.trim();d[`banner${i+1}`]={imageUrl:v||''};});try{await setDoc(doc(db,'settings','banners'),d);toast('Banners saved! 🖼️','s');}catch(e){toast(e.message,'e');}};
+
+// NOTIFICATIONS
+async function loadNotifs(){const s=await getDocs(query(collection(db,'notifications'),orderBy('createdAt','desc'),limit(20)));const c=document.getElementById('notiflist');if(s.empty){c.innerHTML='<div class="emp">No notifications</div>';return;}c.innerHTML=s.docs.map(d=>{const n=d.data();return`<div style="padding:12px 16px;border-bottom:1px solid var(--br)"><div style="font-weight:700;font-size:13px">${n.title||'-'}</div><div style="font-size:12px;color:var(--t2);margin-top:3px">${n.message||''}</div><div style="font-size:11px;color:var(--t3);margin-top:3px">${fdt(n.createdAt)}</div></div>`;}).join('');}
+window.sendNotif=async()=>{const t=document.getElementById('nf-title').value.trim(),m=document.getElementById('nf-msg').value.trim();if(!t||!m){toast('Title and message required','e');return;}try{await addDoc(collection(db,'notifications'),{title:t,message:m,type:document.getElementById('nf-type').value,createdAt:serverTimestamp()});toast('Notification sent! 📢','s');document.getElementById('nf-title').value='';document.getElementById('nf-msg').value='';loadNotifs();}catch(e){toast(e.message,'e');}};
+
+// TICKETS
+async function loadTkts(){const s=await getDocs(query(collection(db,'tickets'),orderBy('createdAt','desc')));const tb=document.getElementById('tkttbody');if(s.empty){tb.innerHTML='<tr><td colspan="6" class="emp">No tickets</td></tr>';return;}tb.innerHTML='';s.forEach(d=>{const t=d.data();const tr=document.createElement('tr');tr.innerHTML=`<td><span style="font-family:'Rajdhani',sans-serif;font-size:14px;font-weight:700;color:#e8001e">${t.ticketId||d.id.substring(0,8)}</span></td><td><strong>${t.userName||'-'}</strong><br/><span style="font-size:11px;color:var(--t2)">${t.userEmail||'-'}</span></td><td>${t.category||'-'}</td><td style="font-size:12px;max-width:180px">${(t.description||'').substring(0,80)}…</td><td><span class="bdg ${t.status==='resolved'?'bappv':'bopen'}">${t.status||'open'}</span></td><td><div class="arow"><button class="ab ablu" onclick="replyTkt('${d.id}','${t.ticketId||d.id.substring(0,8)}')">💬 Reply</button><button class="ab agrn" onclick="resolveTkt('${d.id}')">✅ Resolve</button></div></td>`;tb.appendChild(tr);});}
+window.replyTkt=(id,tid)=>{document.getElementById('tktform').innerHTML=`<div style="margin-bottom:12px;font-size:12px;color:var(--t2)">Ticket ID: <strong>${tid}</strong></div><div class="ig"><label class="lbl">Admin Reply</label><textarea class="inp" id="treply" rows="4" placeholder="Type reply…"></textarea></div><button class="btn btr bts" onclick="sendTktReply('${id}')">Send Reply</button>`;opMo('mo-tkt');};
+window.sendTktReply=async id=>{const r=document.getElementById('treply').value.trim();if(!r){toast('Enter reply','e');return;}await updateDoc(doc(db,'tickets',id),{adminReply:r,repliedAt:serverTimestamp()});toast('Reply sent! ✅','s');clsMo('mo-tkt');loadTkts();};
+window.resolveTkt=async id=>{await updateDoc(doc(db,'tickets',id),{status:'resolved',resolvedAt:serverTimestamp()});toast('Ticket resolved! ✅','s');loadTkts();};
+
+// REPORTS
+async function loadRpts(){const s=await getDocs(query(collection(db,'reports'),orderBy('createdAt','desc')));const tb=document.getElementById('rpttbody');if(s.empty){tb.innerHTML='<tr><td colspan="6" class="emp">No reports</td></tr>';return;}tb.innerHTML='';s.forEach(d=>{const r=d.data();const tr=document.createElement('tr');tr.innerHTML=`<td>${r.tournament||'-'}</td><td style="font-family:'Rajdhani',sans-serif;font-size:14px;font-weight:700;color:#e8001e">${r.hackerUID||'-'}</td><td>${r.hackerName||'-'}</td><td style="font-size:12px;max-width:180px">${(r.reason||'').substring(0,80)}</td><td><span class="bdg ${r.status==='resolved'?'bappv':'bopen'}">${r.status||'pending'}</span></td><td><button class="ab agrn" onclick="resolveRpt('${d.id}')">✅ Resolve</button></td>`;tb.appendChild(tr);});}
+window.resolveRpt=async id=>{await updateDoc(doc(db,'reports',id),{status:'resolved',resolvedAt:serverTimestamp()});toast('Report resolved','s');loadRpts();};
+
+// VIP REQUESTS
+async function loadVIP(){const s=await getDocs(query(collection(db,'vip_requests'),orderBy('createdAt','desc')));const tb=document.getElementById('viptbody');if(s.empty){tb.innerHTML='<tr><td colspan="5" class="emp">No VIP requests</td></tr>';return;}tb.innerHTML='';s.forEach(d=>{const v=d.data();const tr=document.createElement('tr');tr.innerHTML=`<td><strong>${v.userName||'-'}</strong></td><td>${v.userEmail||'-'}</td><td style="font-size:11px">${fdt(v.createdAt)}</td><td><span class="bdg ${v.status==='pending'?'bpend':v.status==='approved'?'bappv':'brejt'}">${v.status||'pending'}</span></td><td><div class="arow">${v.status==='pending'?`<button class="ab agrn" onclick="approveVIP('${d.id}','${v.userId}')">✅ Approve</button><button class="ab ared" onclick="rejectVIP('${d.id}')">❌ Reject</button>`:'-'}</div></td>`;tb.appendChild(tr);});}
+window.approveVIP=async(id,uid)=>{await updateDoc(doc(db,'vip_requests',id),{status:'approved',approvedAt:serverTimestamp()});await updateDoc(doc(db,'users',uid),{isVIP:true,balance:increment(50)});await addDoc(collection(db,'transactions'),{userId:uid,type:'credit',amount:50,description:'VIP Activation Bonus',createdAt:serverTimestamp()});await addDoc(collection(db,'notifications'),{title:'⭐ VIP Approved!',message:'Welcome to VIP! ₹50 bonus credited. VIP Support: 8170081466',createdAt:serverTimestamp()});toast('VIP approved! ⭐','s');loadVIP();};
+window.rejectVIP=async id=>{await updateDoc(doc(db,'vip_requests',id),{status:'rejected'});toast('VIP rejected','e');loadVIP();};
+
+// LIVE CHAT
+function loadChat(){if(chatUnsub)chatUnsub();chatUnsub=onSnapshot(query(collection(db,'chat_messages'),orderBy('createdAt','asc'),limit(60)),snap=>{const el=document.getElementById('admchat');if(!el)return;el.innerHTML='';snap.forEach(d=>{const m=d.data();const div=document.createElement('div');div.className='cm '+(m.isAdmin?'cm-a':'cm-u');div.innerHTML=`<div class="cmnm">${m.isAdmin?'Admin':m.userName||'User'}</div>${m.text||''}`;el.appendChild(div);});el.scrollTop=el.scrollHeight;});}
+window.sendAdmChat=async()=>{const inp=document.getElementById('admchatinp');const text=inp.value.trim();if(!text)return;inp.value='';await addDoc(collection(db,'chat_messages'),{userId:'admin',userName:'Admin',text,isAdmin:true,createdAt:serverTimestamp()});};
+
+// FEEDBACK
+async function loadFeedback(){
+  const lang=document.getElementById('fb-lang')?.value||'all';
+  const s=await getDocs(query(collection(db,'feedback'),orderBy('createdAt','desc'),limit(60)));
+  const c=document.getElementById('feedbacklist');if(s.empty){c.innerHTML='<div class="emp">No feedback yet</div>';return;}
+  c.innerHTML='';
+  s.forEach(d=>{const f=d.data();if(lang!=='all'&&f.lang!==lang)return;
+    const stars='⭐'.repeat(f.rating||0)+'☆'.repeat(5-(f.rating||0));
+    const div=document.createElement('div');div.style.cssText='background:var(--card);border:1.5px solid var(--br);border-radius:12px;padding:14px;margin-bottom:10px';
+    div.innerHTML=`<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><div><strong>${f.userName||'Anonymous'}</strong><span style="font-size:11px;background:var(--bg2);border-radius:6px;padding:2px 7px;margin-left:6px">${(f.lang||'en').toUpperCase()}</span></div><div style="font-size:15px">${stars}</div></div>${f.best?`<div style="font-size:12px;margin-bottom:4px">👍 <strong>Liked:</strong> ${f.best}</div>`:''} ${f.improve?`<div style="font-size:12px;margin-bottom:4px">🔧 <strong>Improve:</strong> ${f.improve}</div>`:''}${f.issue?`<div style="font-size:12px;color:var(--t2);background:var(--bg2);border-radius:8px;padding:8px;margin-top:5px">${f.issue}</div>`:''}<div style="font-size:10px;color:var(--t3);margin-top:6px">${fdt(f.createdAt)}</div>`;
+    c.appendChild(div);
+  });
+}
+
+// REDEEM CODES
+async function loadRedeem(){const s=await getDocs(collection(db,'redeem_codes'));const tb=document.getElementById('rdmtbody');if(s.empty){tb.innerHTML='<tr><td colspan="6" class="emp">No codes yet</td></tr>';return;}tb.innerHTML='';s.forEach(d=>{const c=d.data();const tr=document.createElement('tr');tr.innerHTML=`<td><strong style="font-family:'Rajdhani',sans-serif;font-size:15px;letter-spacing:1px;color:#1a6eff">${c.code||'-'}</strong></td><td>₹${c.amount||0}</td><td>${c.maxUses||'∞'}</td><td>${c.usedCount||0}</td><td><span class="bdg ${c.active?'bappv':'brejt'}">${c.active?'Active':'Inactive'}</span></td><td><div class="arow"><button class="ab ared" onclick="delCode('${d.id}')">🗑️</button><button class="ab ${c.active?'ared':'agrn'}" onclick="togCode('${d.id}',${!!c.active})">${c.active?'Deactivate':'Activate'}</button></div></td>`;tb.appendChild(tr);});}
+window.createCode=async()=>{const code=document.getElementById('rc-code').value.trim().toUpperCase(),amt=parseFloat(document.getElementById('rc-amt').value),max=parseInt(document.getElementById('rc-max').value)||0;if(!code||!amt){toast('Code and amount required','e');return;}try{await addDoc(collection(db,'redeem_codes'),{code,amount:amt,maxUses:max,usedCount:0,active:document.getElementById('rc-active').value==='true',createdAt:serverTimestamp()});toast('Code created! 🎁','s');document.getElementById('rc-code').value='';document.getElementById('rc-amt').value='';loadRedeem();}catch(e){toast(e.message,'e');}};
+window.delCode=async id=>{if(!confirm('Delete this code?'))return;await deleteDoc(doc(db,'redeem_codes',id));loadRedeem();toast('Deleted','s');};
+window.togCode=async(id,cur)=>{await updateDoc(doc(db,'redeem_codes',id),{active:!cur});loadRedeem();toast(!cur?'Activated ✅':'Deactivated','s');};
+
+// LEADERBOARD
+async function loadLB(){const s=await getDocs(collection(db,'leaderboard'));const tb=document.getElementById('lbtbody');if(s.empty){tb.innerHTML='<tr><td colspan="5" class="emp">No entries yet</td></tr>';return;}tb.innerHTML='';s.forEach(d=>{const e=d.data();const tr=document.createElement('tr');tr.innerHTML=`<td><strong>${e.name||'-'}</strong></td><td>${e.totalKills||0}</td><td>${e.totalMatches||0}</td><td>₹${e.totalEarnings||0}</td><td><button class="ab ared" onclick="delLB('${d.id}')">🗑️</button></td>`;tb.appendChild(tr);});}
+window.addLB=async()=>{const nm=document.getElementById('lb-nm').value.trim();if(!nm){toast('Name required','e');return;}await addDoc(collection(db,'leaderboard'),{name:nm,totalKills:parseInt(document.getElementById('lb-k').value)||0,totalMatches:parseInt(document.getElementById('lb-m').value)||0,totalEarnings:parseFloat(document.getElementById('lb-e').value)||0,createdAt:serverTimestamp()});toast('Added! ✅','s');loadLB();['lb-nm','lb-k','lb-m','lb-e'].forEach(id=>document.getElementById(id).value='');};
+window.delLB=async id=>{await deleteDoc(doc(db,'leaderboard',id));loadLB();toast('Deleted','s');};
+
+// DOWNLOAD MANAGER
+async function loadDownloadMgr(){try{const s=await getDoc(doc(db,'settings','app'));if(s.exists()){const d=s.data();if(d.downloadUrl)document.getElementById('dl-url').value=d.downloadUrl;if(d.downloadMsg)document.getElementById('dl-msg').value=d.downloadMsg;if(d.downloadSubMsg)document.getElementById('dl-submsg').value=d.downloadSubMsg;}}catch(e){}}
+window.saveDownloadLink=async()=>{const url=document.getElementById('dl-url').value.trim(),msg=document.getElementById('dl-msg').value.trim(),sub=document.getElementById('dl-submsg').value.trim();if(!url){toast('Enter download URL','e');return;}try{await setDoc(doc(db,'settings','app'),{downloadUrl:url,downloadMsg:msg,downloadSubMsg:sub},{merge:true});toast('Download link saved! 📥','s');}catch(e){toast(e.message,'e');}};
+
+// APP SETTINGS
+async function loadAdminSettings(){
+  try{const s=await getDoc(doc(db,'settings','app'));if(!s.exists())return;const d=s.data();
+    const fields=[['st-upi','upiId'],['st-qr','qrCodeUrl'],['st-ticker','tickerText'],['st-appname','appName'],['st-wa','waLink'],['st-yt','ytLink'],['st-song-title','songTitle'],['st-song-artist','songArtist'],['st-song-url','songUrl'],['st-song-cover','songCover'],['st-video-song','videoSongUrl'],['st-setup-url','setupVideoUrl'],['st-ls-url','liveStreamUrl'],['st-ls-title','liveStreamTitle'],['st-ls-desc','liveStreamDesc'],['maint-msg','maintenanceMsg'],['upd-link','updateLink'],['upd-ver','updateVersion'],['upd-msg','updateMessage']];
+    fields.forEach(([elId,key])=>{const el=document.getElementById(elId);if(el&&d[key])el.value=d[key];});
+    if(d.maintenanceMode)document.getElementById('maint-type').value=d.maintenanceMode;
+    const sws=[['maintSW','maintenance'],['videoSongSW','videoSongOn'],['setupVidSW','setupVideoOn'],['liveStreamSW','liveStreamOn'],['adRewardSW','adRewardsOn'],['updNowSW','updateNow']];
+    sws.forEach(([swId,key])=>{const sw=document.getElementById(swId);if(sw){sw.classList.toggle('on',!!d[key]);swStates[key]=!!d[key];}});
+  }catch(e){}
+}
+window.saveSettings=async()=>{try{await setDoc(doc(db,'settings','app'),{upiId:document.getElementById('st-upi').value.trim(),qrCodeUrl:document.getElementById('st-qr').value.trim(),tickerText:document.getElementById('st-ticker').value.trim(),appName:document.getElementById('st-appname').value.trim(),waLink:document.getElementById('st-wa').value.trim(),ytLink:document.getElementById('st-yt').value.trim()},{merge:true});toast('Payment & Links saved! 💳','s');}catch(e){toast(e.message,'e');}};
+window.saveSong=async()=>{try{await setDoc(doc(db,'settings','app'),{songTitle:document.getElementById('st-song-title').value.trim(),songArtist:document.getElementById('st-song-artist').value.trim(),songUrl:document.getElementById('st-song-url').value.trim(),songCover:document.getElementById('st-song-cover').value.trim()},{merge:true});toast('Song saved! 🎵','s');}catch(e){toast(e.message,'e');}};
+window.saveVideoSong=async()=>{try{await setDoc(doc(db,'settings','app'),{videoSongUrl:document.getElementById('st-video-song').value.trim(),videoSongOn:document.getElementById('videoSongSW').classList.contains('on')},{merge:true});toast('Video song saved! 🎬','s');}catch(e){toast(e.message,'e');}};
+window.saveSetupVideo=async()=>{try{await setDoc(doc(db,'settings','app'),{setupVideoUrl:document.getElementById('st-setup-url').value.trim(),setupVideoOn:document.getElementById('setupVidSW').classList.contains('on')},{merge:true});toast('Setup video saved! 📖','s');}catch(e){toast(e.message,'e');}};
+window.saveLiveStream=async()=>{try{await setDoc(doc(db,'settings','app'),{liveStreamUrl:document.getElementById('st-ls-url').value.trim(),liveStreamTitle:document.getElementById('st-ls-title').value.trim(),liveStreamDesc:document.getElementById('st-ls-desc').value.trim(),liveStreamOn:document.getElementById('liveStreamSW').classList.contains('on')},{merge:true});toast('Live stream saved! 🔴','s');}catch(e){toast(e.message,'e');}};
+window.saveMaint=async()=>{try{await setDoc(doc(db,'settings','app'),{maintenance:document.getElementById('maintSW').classList.contains('on'),maintenanceMode:document.getElementById('maint-type').value,maintenanceMsg:document.getElementById('maint-msg').value.trim()},{merge:true});toast('Maintenance settings saved! 🔧','s');}catch(e){toast(e.message,'e');}};
+window.saveForceUpdate=async()=>{try{await setDoc(doc(db,'settings','app'),{updateNow:document.getElementById('updNowSW').classList.contains('on'),updateLink:document.getElementById('upd-link').value.trim(),updateVersion:document.getElementById('upd-ver').value.trim(),updateMessage:document.getElementById('upd-msg').value.trim()},{merge:true});toast('Force update settings saved! 🚀','s');}catch(e){toast(e.message,'e');}};
+window.saveAdSettings=async()=>{try{await setDoc(doc(db,'settings','app'),{adRewardsOn:document.getElementById('adRewardSW').classList.contains('on')},{merge:true});toast('Ad settings saved! 📺','s');}catch(e){toast(e.message,'e');}};
+
+// ROSTER PRINT
+async function loadRosterTours(){const s=await getDocs(collection(db,'tournaments'));const el=document.getElementById('roster-tour');if(!el)return;el.innerHTML='<option value="">-- Select --</option>';s.forEach(d=>el.innerHTML+=`<option value="${d.id}">${d.data().name}</option>`);}
+window.genRoster=async()=>{
+  const tid=document.getElementById('roster-tour').value;if(!tid){toast('Select tournament','e');return;}
+  const td=allTours.find(t=>t.id===tid)||{};
+  const s=await getDocs(query(collection(db,'joined'),where('tournamentId','==',tid)));
+  const players=[];s.forEach(d=>players.push(d.data()));
+  const c=document.getElementById('rosterpreview');
+  c.innerHTML=`<div style="background:#fff;border:3px solid #e8001e;border-radius:8px;padding:28px;max-width:794px;margin:0 auto;font-family:Arial">
+  <div style="display:flex;align-items:center;gap:16px;margin-bottom:16px;border-bottom:2px solid #e8001e;padding-bottom:12px">
+    <div style="width:50px;height:50px;border-radius:10px;background:linear-gradient(135deg,#e8001e,#ff6b35);display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:700;color:#fff">R</div>
+    <div><div style="font-size:20px;font-weight:700;color:#e8001e">Raj Esports Official Roster</div><div style="font-size:13px;color:#666">${td.name||'Tournament'} | ${td.mode||''} ${td.matchType||''} | ${td.matchTime||'TBD'}</div></div>
+    <div style="margin-left:auto;text-align:right;font-size:12px;color:#666"><div>Prize: ₹${td.prizePool||0}</div><div>Fee: ₹${td.entryFee||0}</div><div>Slots: ${players.length}/${td.totalSlots||0}</div></div>
+  </div>
+  <table style="width:100%;border-collapse:collapse;font-size:13px">
+    <thead><tr style="background:#e8001e;color:#fff"><th style="padding:9px 12px;text-align:left">#</th><th style="padding:9px 12px;text-align:left">Slot</th><th style="padding:9px 12px;text-align:left">Player Name</th><th style="padding:9px 12px;text-align:left">FF UID</th><th style="padding:9px 12px;text-align:left">Phone</th><th style="padding:9px 12px;text-align:left">Rank</th><th style="padding:9px 12px;text-align:left">Prize</th></tr></thead>
+    <tbody>${players.map((p,i)=>`<tr style="border-bottom:1px solid #eee;${i%2?'background:#fafafa':''}"><td style="padding:7px 12px">${i+1}</td><td style="padding:7px 12px"><span style="background:#7c3aed;color:#fff;padding:2px 8px;border-radius:5px;font-weight:700;font-size:12px">Slot #${p.slotNumber||i+1}</span></td><td style="padding:7px 12px;font-weight:600">${p.playerName||'-'}</td><td style="padding:7px 12px;font-size:11px">${p.ffUID||'-'}</td><td style="padding:7px 12px">${p.phone||'-'}</td><td style="padding:7px 12px">${p.rank||'-'}</td><td style="padding:7px 12px;font-weight:700;color:#00a854">₹${p.prize||0}</td></tr>`).join('')}</tbody>
+  </table>
+  <div style="margin-top:14px;font-size:11px;color:#666;text-align:center">Generated by Raj Esports Admin | ${new Date().toLocaleString('en-IN',{timeZone:'Asia/Kolkata'})}</div>
+  </div>`;
+  setTimeout(()=>{const w=window.open('','_blank');w.document.write(c.innerHTML);w.document.close();setTimeout(()=>w.print(),400);},100);
+};
+
+// WINNER CARD
+window.addWCRow=()=>{wcRows++;const c=document.getElementById('wcplist');const div=document.createElement('div');div.style.cssText='display:flex;gap:8px;margin-bottom:8px;align-items:center;flex-wrap:wrap';div.innerHTML=`<input class="inp" style="width:150px;padding:7px" placeholder="Player name" id="wc-nm-${wcRows}"/><input class="inp" type="number" style="width:80px;padding:7px" placeholder="Rank" id="wc-rk-${wcRows}"/><input class="inp" type="number" style="width:90px;padding:7px" placeholder="Kills" id="wc-kl-${wcRows}"/><input class="inp" type="number" style="width:100px;padding:7px" placeholder="Prize ₹" id="wc-pr-${wcRows}"/>`;c.appendChild(div);};
+window.previewWC=()=>{
+  const tn=document.getElementById('wc-tn').value||'Tournament';const dt=document.getElementById('wc-dt').value||'';
+  let rows='';for(let i=1;i<=wcRows;i++){const nm=document.getElementById(`wc-nm-${i}`)?.value;if(!nm)continue;const rk=document.getElementById(`wc-rk-${i}`)?.value||'-';const kl=document.getElementById(`wc-kl-${i}`)?.value||'0';const pr=document.getElementById(`wc-pr-${i}`)?.value||'0';const rkc=rk==='1'?'#ffd700':rk==='2'?'#c0c0c0':rk==='3'?'#cd7f32':'#aaa';rows+=`<div style="display:flex;align-items:center;gap:12px;background:rgba(255,255,255,.06);border-radius:10px;padding:10px 13px;margin-bottom:8px"><div style="font-family:'Rajdhani',sans-serif;font-size:24px;font-weight:700;width:40px;text-align:center;color:${rkc}">#${rk}</div><div style="flex:1"><div style="font-weight:700">${nm}</div><div style="font-size:12px;opacity:.6">${kl} kills</div></div><div style="font-family:'Rajdhani',sans-serif;font-size:18px;font-weight:700;color:#00a854">₹${pr}</div></div>`;}
+  document.getElementById('wcpreview').innerHTML=`<div style="background:linear-gradient(135deg,#0d0d14,#1c0810);border-radius:16px;padding:22px;color:#fff;max-width:480px;margin:0 auto"><div style="display:flex;align-items:center;gap:12px;margin-bottom:16px"><div style="width:44px;height:44px;border-radius:10px;background:linear-gradient(135deg,#e8001e,#ff6b35);display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:700">R</div><div><div style="font-family:'Rajdhani',sans-serif;font-size:16px;font-weight:700">Raj Esports</div><div style="font-size:11px;opacity:.5">🏆 ${tn} | ${dt}</div></div></div>${rows||'<div style="opacity:.4;text-align:center;padding:20px">Add players above</div>'}<div style="text-align:center;margin-top:12px;font-size:10px;opacity:.4">Winner Card • Raj Esports</div></div>`;
+};
+window.dlWC=()=>{previewWC();const c=document.getElementById('wcpreview');if(!c.innerHTML){toast('Preview first','e');return;}const w=window.open('','_blank');w.document.write(`<html><head><title>Winner Card</title><link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@700&family=Exo+2:wght@400;700&display=swap" rel="stylesheet"/><style>body{margin:0;padding:24px;background:#1a1a28;font-family:'Exo 2',sans-serif;display:flex;justify-content:center;align-items:flex-start;min-height:100vh;}</style></head><body>${c.innerHTML}</body></html>`);w.document.close();setTimeout(()=>w.print(),800);};
+
+</script>
+</body>
+</html>
